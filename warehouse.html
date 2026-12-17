@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>XIANG YI'S SUPERMART - 仓库与家长管理 | Warehouse Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --pink-main: #FF85B3;
+      --purple-main: #B388FF;
+      --mint-main: #4ADE80;
+      --sky-main: #38BDF8;
+      --yellow-main: #FACC15;
+      --ink-color: #3B2848;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      color: var(--ink-color);
+      font-family: 'Fredoka', 'Noto Sans SC', sans-serif;
+      background-image:
+        radial-gradient(#FFC2D9 2px, transparent 2px),
+        radial-gradient(#D8B4FE 2px, #FFF9F2 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      min-height: 100vh;
+    }
+    .pixel-box { background: #FFFFFF; border: 3px solid var(--ink-color); border-radius: 16px; box-shadow: 0 6px 0 var(--ink-color); }
+    .pixel-box-sm { background: #FFFFFF; border: 3px solid var(--ink-color); border-radius: 12px; box-shadow: 0 4px 0 var(--ink-color); }
+    .pixel-btn {
+      border: 3px solid var(--ink-color);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 var(--ink-color);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      text-decoration: none;
+    }
+    .pixel-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink-color); }
+    .btn-pink { background-color: var(--pink-main); color: #FFF; text-shadow: 1px 1px 0 var(--ink-color); }
+    .btn-mint { background-color: var(--mint-main); color: var(--ink-color); }
+    .btn-sky { background-color: var(--sky-main); color: #FFF; text-shadow: 1px 1px 0 var(--ink-color); }
+    .btn-purple { background-color: var(--purple-main); color: #FFF; text-shadow: 1px 1px 0 var(--ink-color); }
+    .btn-yellow { background-color: var(--yellow-main); color: var(--ink-color); }
+    .btn-white { background-color: #FFFFFF; color: var(--ink-color); }
+    .pixel-input {
+      border: 3px solid var(--ink-color);
+      border-radius: 12px;
+      background-color: #FFFDF9;
+      box-shadow: inset 0 3px 0 rgba(59, 40, 72, 0.1);
+      color: var(--ink-color);
+      font-weight: 700;
+      outline: none;
+    }
+    .pixel-input:focus { background-color: #FFF5F9; border-color: #D95B8A; }
+  </style>
+</head>
+<body class="p-3 sm:p-6 pb-14">
+
+  <section id="adminAuthGate" class="min-h-[82vh] flex items-center justify-center p-3">
+    <div class="pixel-box bg-[#FFFDF9] max-w-md w-full p-6 sm:p-7">
+      <div class="text-center mb-5">
+        <div class="text-4xl mb-2">🔐</div>
+        <h1 class="text-xl sm:text-2xl font-black text-[#3B2848]">仓库与家长管理验证</h1>
+        <p class="text-xs font-bold text-[#0284C7] mt-1">Warehouse &amp; Parent Admin Auth</p>
+      </div>
+
+      <form id="adminAuthForm" class="space-y-4">
+        <div>
+          <label for="adminIdInput" class="block text-xs font-extrabold text-[#3B2848] mb-1">
+            管理员 ID / Admin ID <span class="text-gray-400">(默认: DAD)</span>
+          </label>
+          <input type="text" id="adminIdInput" oninput="this.value = this.value.toUpperCase()" class="pixel-input w-full px-3.5 py-2.5 text-base" placeholder="请输入 DAD" autocomplete="off" required />
+        </div>
+
+        <div>
+          <label for="adminPassInput" class="block text-xs font-extrabold text-[#3B2848] mb-1">
+            管理密码 / Password <span class="text-gray-400">(默认: 8888)</span>
+          </label>
+          <input type="password" id="adminPassInput" class="pixel-input w-full px-3.5 py-2.5 text-base" placeholder="请输入 8888" required />
+        </div>
+
+        <button type="submit" class="pixel-btn btn-sky w-full py-3 text-base">
+          🔓 验证并进入仓库后台
+        </button>
+      </form>
+
+      <div class="mt-4 text-center">
+        <a href="index.html" class="pixel-btn btn-white px-4 py-2 text-xs">⬅️ 返回收银前台</a>
+      </div>
+    </div>
+  </section>
+
+  <main id="warehousePanel" class="hidden max-w-6xl mx-auto">
+    <div class="pixel-box bg-[#FFFDF9] p-4 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-3 border-dashed border-[#3B2848]/20">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black text-[#3B2848] flex items-center gap-2">
+              <span>📦</span>
+              <span>仓库与家长管理后台 / Warehouse Manager</span>
+            </h1>
+            <span class="px-3 py-1 rounded-full bg-[#DCFCE7] border-2 border-[#3B2848] text-xs font-black text-[#16A34A]">✅ 已验证：DAD</span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-[#6B4C7A] mt-1">
+            管理 4 岁儿童认知大类（含餐具）、新增一级菜单、中英互译提示、实物形状手绘配图、批量补货与 Google Sheet 云端同步。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <a href="index.html" class="pixel-btn btn-mint px-3.5 py-2 text-xs sm:text-sm">🏪 返回收银台 SPA</a>
+          <button type="button" onclick="lockAdminSession()" class="pixel-btn btn-white px-3.5 py-2 text-xs sm:text-sm text-[#D95B8A]">🔒 退出管理</button>
+        </div>
+      </div>
+
+      <section class="pixel-box-sm bg-[#DCFCE7]/70 p-4 sm:p-5 my-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-black text-[#16A34A]">☁️ Google Sheet 云端双向同步 / Cloud Database</h2>
+            <p class="text-xs font-bold text-[#3B2848]/80">同步商品库存、定价、自定义一级分类、会员积分（10¢=1分）与收银员业绩/反馈。</p>
+          </div>
+          <span id="cloudBadge" class="px-3 py-1 rounded-full bg-white border-2 border-[#3B2848] text-xs font-black text-gray-500 self-start">⚪ 未连接云端</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="sheetUrlInput" class="pixel-input flex-1 px-3.5 py-2 text-xs sm:text-sm" placeholder="粘贴 Google Apps Script 网页应用网址 (https://script.google.com/macros/s/.../exec)" />
+          <button type="button" onclick="saveAndPullCloud()" class="pixel-btn btn-mint px-4 py-2 text-xs sm:text-sm shrink-0">🔄 保存并拉取</button>
+          <button type="button" onclick="pushLocalToCloud()" class="pixel-btn btn-sky px-4 py-2 text-xs sm:text-sm shrink-0">⬆️ 立即上传同步</button>
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#6B4C7A]">
+          <span id="lastSyncText">最近同步：尚未同步</span>
+          <button type="button" id="btnCopyShare" onclick="copyShareLink()" class="hidden pixel-btn btn-yellow px-3 py-1 text-xs">🔗 复制含云端参数的收银台链接</button>
+        </div>
+      </section>
+
+      <section class="pixel-box-sm bg-[#F3E8FF]/70 p-4 sm:p-5 my-4">
+        <h2 class="text-base font-black text-[#7C4DFF] mb-2.5">🗂️ 新增一级菜单 / Add Top-Level Category</h2>
+        <form id="addCategoryForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label for="newCatZh" class="block text-xs font-extrabold text-[#3B2848] mb-1">一级菜单中文名 *</label>
+            <input type="text" id="newCatZh" class="pixel-input w-full px-3 py-2 text-sm" placeholder="如：烘焙甜点 / 文具" maxlength="14" required />
+          </div>
+          <div>
+            <label for="newCatEn" class="block text-xs font-extrabold text-[#3B2848] mb-1">一级菜单英文名</label>
+            <input type="text" id="newCatEn" class="pixel-input w-full px-3 py-2 text-sm" placeholder="如：Bakery / Stationery" maxlength="20" />
+          </div>
+          <div>
+            <label for="newCatIcon" class="block text-xs font-extrabold text-[#3B2848] mb-1">菜单图标 Emoji</label>
+            <input type="text" id="newCatIcon" class="pixel-input w-full px-3 py-2 text-sm" value="🧁" maxlength="4" />
+          </div>
+          <button type="submit" class="pixel-btn btn-purple py-2.5 px-4 text-sm w-full">➕ 添加一级菜单</button>
+        </form>
+        <div id="categoryChipsWrap" class="flex flex-wrap gap-2 mt-3"></div>
+      </section>
+
+      <section class="pixel-box-sm bg-[#FEF9C3]/75 p-4 sm:p-5 my-4">
+        <h2 class="text-base font-black text-[#CA8A04] mb-2.5">⚡ 批量修改操作 / Batch Inventory Actions</h2>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold">
+            <span>统一增加库存:</span>
+            <input type="number" id="batchRestockQty" min="1" max="500" value="10" class="pixel-input w-20 px-2.5 py-1.5 text-sm text-center" />
+          </label>
+          <button type="button" onclick="batchAddStock()" class="pixel-btn btn-mint px-3.5 py-2 text-xs sm:text-sm">📦 当前筛选商品全部补货</button>
+          <button type="button" onclick="batchSetStock(20)" class="pixel-btn btn-sky px-3.5 py-2 text-xs sm:text-sm">🔄 当前筛选库存设为 20</button>
+          <button type="button" onclick="batchAdjustPriceDimes(10)" class="pixel-btn btn-white px-3.5 py-2 text-xs sm:text-sm">💲 单价上调 10% (整角)</button>
+          <button type="button" onclick="batchAdjustPriceDimes(-10)" class="pixel-btn btn-white px-3.5 py-2 text-xs sm:text-sm">🏷️ 单价下调 10% (整角)</button>
+        </div>
+      </section>
+
+      <section class="pixel-box-sm bg-[#E0F2FE]/65 p-4 sm:p-5 my-4">
+        <h2 class="text-base sm:text-lg font-black text-[#0284C7] mb-3">✨ 上架新商品 / Add New Item (Bilingual Hint + Shape Art)</h2>
+
+        <form id="addProductForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label for="newZhInput" class="block text-xs font-extrabold text-[#3B2848] mb-1">中文名称 *</label>
+              <input type="text" id="newZhInput" oninput="onBilingualInput('zh')" class="pixel-input w-full px-3 py-2 text-sm" placeholder="输入中文，如：芒果、饼干" maxlength="16" required />
+            </div>
+
+            <div>
+              <label for="newEnInput" class="block text-xs font-extrabold text-[#3B2848] mb-1">英文名称 *</label>
+              <input type="text" id="newEnInput" oninput="onBilingualInput('en')" class="pixel-input w-full px-3 py-2 text-sm" placeholder="输入英文，如：Mango、Cookie" maxlength="24" required />
+            </div>
+
+            <div>
+              <label for="newCatSelect" class="block text-xs font-extrabold text-[#3B2848] mb-1">所属一级菜单</label>
+              <select id="newCatSelect" onchange="refreshNewItemPreview()" class="pixel-input w-full px-3 py-2 text-sm"></select>
+            </div>
+
+            <div>
+              <label for="newPriceInput" class="block text-xs font-extrabold text-[#3B2848] mb-1">单价 ($，整角)</label>
+              <input type="number" id="newPriceInput" step="0.10" min="0.10" max="99.90" value="2.40" class="pixel-input w-full px-3 py-2 text-sm" required />
+            </div>
+
+            <div>
+              <label for="newStockInput" class="block text-xs font-extrabold text-[#3B2848] mb-1">初始库存</label>
+              <input type="number" id="newStockInput" min="0" max="999" value="20" class="pixel-input w-full px-3 py-2 text-sm" required />
+            </div>
+          </div>
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-dashed border-[#0284C7]/25">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-extrabold text-[#7C4DFF]">💡 中英翻译提示：</span>
+              <span id="translationSuggestionText" class="font-bold text-[#3B2848]">输入中文或英文后自动提示对应词汇</span>
+              <button type="button" id="btnApplySuggestion" onclick="applyTranslationSuggestion()" class="hidden pixel-btn btn-yellow px-2.5 py-1 text-xs">✨ 一键填入提示</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <div id="newItemArtPreview" class="w-12 h-12 rounded-xl border-2 border-[#3B2848] bg-white p-1 flex items-center justify-center overflow-hidden"></div>
+                <div class="text-xs font-bold text-gray-600">
+                  <div>自动匹配手绘配图</div>
+                  <label class="text-[#0284C7] underline cursor-pointer font-extrabold">
+                    上传自定义图片
+                    <input type="file" id="newPhotoFileInput" accept="image/*" onchange="handlePhotoUpload(this)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="pixel-btn btn-pink py-2.5 px-5 text-sm">➕ 确认上架商品</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <input type="text" id="warehouseSearch" oninput="renderWarehouseList()" class="pixel-input flex-1 px-3.5 py-2 text-sm" placeholder="搜索货品中英文名称，如：草莓 / Milk / Fork..." />
+        <select id="warehouseCatFilter" onchange="renderWarehouseList()" class="pixel-input px-3.5 py-2 text-sm"></select>
+      </div>
+
+      <div id="warehouseList" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <script>
+    const CATALOG_VERSION = 'v2026_4yo_even_dimes_handdrawn';
+    const ADMIN_AUTH = { id: 'DAD', pass: '8888', sessionKey: 'ps_dad_admin_verified' };
+
+    const STORAGE_KEYS = {
+      VERSION: 'ps_catalog_version',
+      WAREHOUSE_ADMIN: 'ps_warehouse_admin',
+      PRICES: 'ps_product_prices',
+      STOCK: 'ps_product_stock',
+      CUSTOM_PRODUCTS: 'ps_custom_products',
+      DELETED_PRODUCTS: 'ps_deleted_products',
+      CUSTOM_CATEGORIES: 'ps_custom_categories',
+      REWARDS: 'ps_rewards_data',
+      MEMBERS: 'ps_members_map',
+      CASHIERS: 'ps_cashiers_map',
+      SHEET_URL: 'ps_google_sheet_url',
+      LAST_SYNC_TIME: 'ps_last_sync_time'
+    };
+
+    const BILINGUAL_DICT = [
+      { zh: '苹果', en: 'Apple', art: 'apple' },
+      { zh: '香蕉', en: 'Banana', art: 'banana' },
+      { zh: '西瓜', en: 'Watermelon', art: 'watermelon' },
+      { zh: '草莓', en: 'Strawberry', art: 'strawberry' },
+      { zh: '葡萄', en: 'Grapes', art: 'grapes' },
+      { zh: '橙子', en: 'Orange', art: 'orange' },
+      { zh: '西兰花', en: 'Broccoli', art: 'broccoli' },
+      { zh: '胡萝卜', en: 'Carrot', art: 'carrot' },
+      { zh: '茄子', en: 'Eggplant', art: 'eggplant' },
+      { zh: '西红柿', en: 'Tomato', art: 'tomato' },
+      { zh: '土豆', en: 'Potato', art: 'potato' },
+      { zh: '小白菜', en: 'Bok Choy', art: 'leafy_veg' },
+      { zh: '白菜', en: 'Napa Cabbage', art: 'leafy_veg' },
+      { zh: '包菜', en: 'Cabbage', art: 'cabbage' },
+      { zh: '鸡肉', en: 'Chicken', art: 'chicken' },
+      { zh: '牛肉', en: 'Beef', art: 'beef' },
+      { zh: '猪肉', en: 'Pork', art: 'pork' },
+      { zh: '鲜鱼', en: 'Fish', art: 'fish' },
+      { zh: '鲍鱼', en: 'Abalone', art: 'abalone' },
+      { zh: '贝壳', en: 'Clam', art: 'clam' },
+      { zh: '鸡蛋', en: 'Eggs', art: 'egg' },
+      { zh: '鹌鹑蛋', en: 'Quail Eggs', art: 'quail_egg' },
+      { zh: '牛奶', en: 'Milk', art: 'milk' },
+      { zh: '酸奶', en: 'Yogurt', art: 'yogurt' },
+      { zh: '芝士', en: 'Cheese', art: 'cheese' },
+      { zh: '养乐多', en: 'Yakult', art: 'yakult' },
+      { zh: '烤鸡', en: 'Roast Chicken', art: 'roast_chicken' },
+      { zh: '烤鸭', en: 'Roast Duck', art: 'roast_duck' },
+      { zh: '寿司', en: 'Sushi', art: 'sushi' },
+      { zh: '手卷', en: 'Hand Roll', art: 'hand_roll' },
+      { zh: '小熊饼干', en: 'Teddy Biscuits', art: 'bear_biscuit' },
+      { zh: '话梅', en: 'Preserved Plum', art: 'plum' },
+      { zh: '巧克力', en: 'Chocolate', art: 'chocolate' },
+      { zh: '燕麦棒', en: 'Oat Bar', art: 'oat_bar' },
+      { zh: '软糖', en: 'Gummy Candy', art: 'gummy' },
+      { zh: '棒棒糖', en: 'Lollipop', art: 'lollipop' },
+      { zh: '棉花糖', en: 'Marshmallow', art: 'marshmallow' },
+      { zh: '碳酸饮料', en: 'Soda', art: 'soda' },
+      { zh: '橙汁', en: 'Orange Juice', art: 'orange_juice' },
+      { zh: '苹果汁', en: 'Apple Juice', art: 'apple_juice' },
+      { zh: '矿泉水', en: 'Mineral Water', art: 'water' },
+      { zh: '咖啡', en: 'Coffee', art: 'coffee' },
+      { zh: '茶', en: 'Tea', art: 'tea' },
+      { zh: '能量饮料', en: 'Energy Drink', art: 'energy_drink' },
+      { zh: '小熊玩偶', en: 'Teddy Bear', art: 'toy_bear' },
+      { zh: '彩虹积木', en: 'Blocks', art: 'toy_blocks' },
+      { zh: '菜板', en: 'Cutting Board', art: 'cutting_board' },
+      { zh: '叉子', en: 'Fork', art: 'fork' },
+      { zh: '黄油刀', en: 'Butter Knife', art: 'butter_knife' },
+      { zh: '碟子', en: 'Plate', art: 'plate' },
+      { zh: '碗', en: 'Bowl', art: 'bowl' },
+      { zh: '勺子', en: 'Spoon', art: 'spoon' }
+    ];
+
+    const ArtTemplates = {
+      apple: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 16 C32 9, 41 6, 44 10 C42 15, 37 16, 32 16Z" fill="#22C55E" stroke="#3B2848" stroke-width="2.4"/><path d="M32 20 C21 17, 12 24, 14 38 C16 50, 25 55, 32 52 C39 55, 48 50, 50 38 C52 24, 43 17, 32 20Z" fill="#FF4D6D" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      banana: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M46 16 C50 32, 37 49, 15 50 C12 50, 11 46, 14 45 C31 43, 41 29, 39 15 Z" fill="#FACC15" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      watermelon: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M10 24 C10 44, 54 44, 54 24 Z" fill="#16A34A" stroke="#3B2848" stroke-width="2.4"/><path d="M17 24 C17 37, 47 37, 47 24 Z" fill="#FB7185"/></svg>`,
+      strawberry: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M22 16 L32 22 L42 16 L32 12 Z" fill="#22C55E" stroke="#3B2848" stroke-width="2.2"/><path d="M18 22 C16 36, 26 51, 32 53 C38 51, 48 36, 46 22 Z" fill="#F43F5E" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      grapes: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="24" cy="24" r="6" fill="#A855F7" stroke="#3B2848" stroke-width="2"/><circle cx="32" cy="24" r="6" fill="#9333EA" stroke="#3B2848" stroke-width="2"/><circle cx="40" cy="24" r="6" fill="#A855F7" stroke="#3B2848" stroke-width="2"/><circle cx="28" cy="34" r="6" fill="#9333EA" stroke="#3B2848" stroke-width="2"/><circle cx="36" cy="34" r="6" fill="#7E22CE" stroke="#3B2848" stroke-width="2"/><circle cx="32" cy="44" r="6" fill="#9333EA" stroke="#3B2848" stroke-width="2"/></svg>`,
+      orange: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="35" r="18" fill="#FB923C" stroke="#3B2848" stroke-width="2.4"/><path d="M32 16 C35 10, 43 10, 44 15 Z" fill="#22C55E" stroke="#3B2848" stroke-width="2"/></svg>`,
+      broccoli: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M27 36 L25 52 L39 52 L37 36 Z" fill="#86EFAC" stroke="#3B2848" stroke-width="2.4"/><circle cx="22" cy="28" r="10" fill="#22C55E" stroke="#3B2848" stroke-width="2.4"/><circle cx="42" cy="28" r="10" fill="#22C55E" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="20" r="11" fill="#4ADE80" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      carrot: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M46 18 L18 46 C15 49, 17 53, 21 51 L48 22 Z" fill="#F97316" stroke="#3B2848" stroke-width="2.4"/><path d="M44 18 L52 10" stroke="#22C55E" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+      eggplant: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M45 14 L38 22 L46 26 Z" fill="#22C55E" stroke="#3B2848" stroke-width="2.2"/><path d="M43 18 C52 25, 48 44, 28 50 C18 53, 12 47, 16 38 C21 27, 34 15, 43 18Z" fill="#7E22CE" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      tomato: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 13 L26 19 L32 18 L38 19 Z" fill="#22C55E" stroke="#3B2848" stroke-width="2.2"/><circle cx="32" cy="35" r="18" fill="#EF4444" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      potato: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="35" rx="20" ry="14" transform="rotate(-12 32 35)" fill="#D97706" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      leafy_veg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 52 L32 22" stroke="#ECFCCB" stroke-width="5" stroke-linecap="round"/><path d="M32 48 C16 46, 12 28, 22 18 C28 12, 36 12, 42 18 C52 28, 48 46, 32 48Z" fill="#4ADE80" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      cabbage: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="34" r="19" fill="#4ADE80" stroke="#3B2848" stroke-width="2.4"/><path d="M18 28 C24 22, 40 22, 46 28" fill="none" stroke="#15803D" stroke-width="2.2"/></svg>`,
+      chicken: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 36 C16 24, 30 18, 42 24 C49 28, 48 40, 38 44 C26 48, 16 44, 16 36Z" fill="#FDBA74" stroke="#3B2848" stroke-width="2.4"/><path d="M44 33 L55 31 L55 38 L45 38" fill="#FEF3C7" stroke="#3B2848" stroke-width="2.2"/></svg>`,
+      beef: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M15 32 C15 20, 34 16, 46 24 C53 29, 51 42, 40 45 C28 48, 15 42, 15 32Z" fill="#E11D48" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="38" cy="33" rx="7" ry="5" fill="#FECDD3" stroke="#3B2848" stroke-width="2"/></svg>`,
+      pork: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 34 C16 22, 34 18, 47 25 C53 29, 51 41, 41 45 C29 49, 16 43, 16 34Z" fill="#FB7185" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      fish: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M44 32 L56 21 L54 32 L56 43 Z" fill="#0284C7" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="28" cy="32" rx="18" ry="12" fill="#38BDF8" stroke="#3B2848" stroke-width="2.4"/><circle cx="18" cy="30" r="2.3" fill="#3B2848"/></svg>`,
+      abalone: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M14 34 C14 20, 34 14, 48 22 C54 26, 52 38, 42 44 C30 50, 14 44, 14 34Z" fill="#A78BFA" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      clam: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 38 C12 20, 52 20, 52 38 C52 46, 12 46, 12 38Z" fill="#FDE68A" stroke="#3B2848" stroke-width="2.4"/><path d="M32 24 L22 42 M32 24 L32 43 M32 24 L42 42" stroke="#D97706" stroke-width="2.2"/></svg>`,
+      egg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 12 C21 12, 16 28, 16 38 C16 48, 23 53, 32 53 C41 53, 48 48, 48 38 C48 28, 43 12, 32 12Z" fill="#FFFBEB" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="38" r="8" fill="#FACC15"/></svg>`,
+      quail_egg: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="33" rx="14" ry="18" fill="#F5F5F4" stroke="#3B2848" stroke-width="2.4"/><circle cx="27" cy="27" r="2.2" fill="#78350F"/><circle cx="37" cy="34" r="2.5" fill="#78350F"/></svg>`,
+      milk: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="20" y="18" width="26" height="34" rx="4" fill="#FFFFFF" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="29" width="26" height="12" fill="#38BDF8"/></svg>`,
+      yogurt: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M18 22 L46 22 L42 50 L22 50 Z" fill="#FCE7F3" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="32" cy="22" rx="15" ry="4" fill="#FF85B3" stroke="#3B2848" stroke-width="2.2"/></svg>`,
+      cheese: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="12,44 52,44 46,20 12,32" fill="#FACC15" stroke="#3B2848" stroke-width="2.4"/><circle cx="24" cy="37" r="3" fill="#EAB308"/></svg>`,
+      yakult: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M24 14 L40 14 L44 26 L42 52 L22 52 L20 26 Z" fill="#FFFDF9" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="30" width="24" height="10" fill="#FF4D6D"/></svg>`,
+      roast_chicken: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M14 38 C14 25, 28 18, 42 24 C49 27, 48 40, 38 44 C26 48, 14 45, 14 38Z" fill="#D97706" stroke="#3B2848" stroke-width="2.4"/><path d="M44 33 L56 31 L56 38 L45 38" fill="#FEF3C7" stroke="#3B2848" stroke-width="2.2"/></svg>`,
+      roast_duck: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 40 C12 24, 30 16, 46 22 C54 25, 52 40, 40 45 C26 50, 12 46, 12 40Z" fill="#B45309" stroke="#3B2848" stroke-width="2.4"/><path d="M46 24 L56 18 L54 27" fill="#92400E" stroke="#3B2848" stroke-width="2.2"/></svg>`,
+      sushi: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="20" width="36" height="24" rx="8" fill="#3B2848"/><rect x="17" y="23" width="30" height="18" rx="6" fill="#FFFFFF"/><circle cx="32" cy="32" r="6" fill="#FB7185"/></svg>`,
+      hand_roll: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="16,14 48,14 32,54" fill="#1E293B" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="32" cy="14" rx="16" ry="5" fill="#FEF08A" stroke="#3B2848" stroke-width="2.2"/></svg>`,
+      bear_biscuit: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="22" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="42" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="32" cy="35" r="15" fill="#F59E0B" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      plum: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="35" r="16" fill="#9D174D" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      chocolate: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="14" width="32" height="36" rx="4" fill="#78350F" stroke="#3B2848" stroke-width="2.4"/><path d="M16 26 L48 26 M16 38 L48 38 M32 14 L32 50" stroke="#451A03" stroke-width="2.2"/></svg>`,
+      oat_bar: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="22" width="44" height="20" rx="6" fill="#FDE68A" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      gummy: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="20" y="16" width="24" height="32" rx="8" fill="#FF85B3" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      lollipop: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="30" y="36" width="4" height="18" rx="2" fill="#F8FAFC" stroke="#3B2848" stroke-width="2"/><circle cx="32" cy="24" r="14" fill="#F472B6" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="24" r="7" fill="#FACC15" stroke="#3B2848" stroke-width="2"/></svg>`,
+      marshmallow: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="18" width="32" height="28" rx="8" fill="#FFFDF9" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      soda: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="20" y="14" width="24" height="36" rx="5" fill="#EF4444" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="27" width="24" height="10" fill="#FFFFFF"/></svg>`,
+      orange_juice: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="20,18 44,18 40,52 24,52" fill="#FB923C" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      apple_juice: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="20,18 44,18 40,52 24,52" fill="#FACC15" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      water: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="26" y="10" width="12" height="6" rx="2" fill="#38BDF8" stroke="#3B2848" stroke-width="2"/><rect x="21" y="16" width="22" height="36" rx="5" fill="#E0F2FE" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      coffee: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="24" width="28" height="24" rx="5" fill="#92400E" stroke="#3B2848" stroke-width="2.4"/><rect x="12" y="48" width="36" height="4" rx="2" fill="#CBD5E1" stroke="#3B2848" stroke-width="2"/></svg>`,
+      tea: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M18 24 L46 24 L42 48 L22 48 Z" fill="#86EFAC" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      energy_drink: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="20" y="14" width="24" height="36" rx="5" fill="#1E293B" stroke="#3B2848" stroke-width="2.4"/><polygon points="34,20 26,33 32,33 30,44 38,31 32,31" fill="#FACC15"/></svg>`,
+      toy_bear: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="22" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="42" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="32" cy="36" r="15" fill="#F59E0B" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      toy_blocks: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="22" width="36" height="28" rx="4" fill="#C084FC" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="15" width="8" height="7" rx="2" fill="#E9D5FF" stroke="#3B2848" stroke-width="2.2"/><rect x="36" y="15" width="8" height="7" rx="2" fill="#E9D5FF" stroke="#3B2848" stroke-width="2.2"/></svg>`,
+      cutting_board: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="18" y="14" width="28" height="38" rx="6" fill="#FBBF24" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="21" r="3" fill="#FFFDF9" stroke="#3B2848" stroke-width="2"/></svg>`,
+      fork: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M24 12 L24 26 M32 12 L32 26 M40 12 L40 26 M32 31 L32 54" fill="none" stroke="#3B2848" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+      butter_knife: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M28 12 C28 10, 36 10, 36 14 L36 34 L28 34 Z" fill="#CBD5E1" stroke="#3B2848" stroke-width="2.3"/><rect x="29" y="34" width="6" height="20" rx="2" fill="#F59E0B" stroke="#3B2848" stroke-width="2.3"/></svg>`,
+      plate: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="34" r="20" fill="#E0F2FE" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="34" r="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/></svg>`,
+      bowl: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 28 L52 28 C50 44, 40 48, 32 48 C24 48, 14 44, 12 28Z" fill="#F472B6" stroke="#3B2848" stroke-width="2.4"/></svg>`,
+      spoon: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="20" rx="9" ry="11" fill="#CBD5E1" stroke="#3B2848" stroke-width="2.3"/><rect x="30" y="31" width="4" height="23" rx="2" fill="#94A3B8" stroke="#3B2848" stroke-width="2.2"/></svg>`
+    };
+
+    const BASE_CATEGORIES = [
+      { id: 'fruits_veg', zh: '水果与蔬菜', en: 'Fruits & Veg', icon: '🍓' },
+      { id: 'meat_seafood', zh: '肉类与海鲜', en: 'Meat & Seafood', icon: '🐟' },
+      { id: 'eggs_dairy', zh: '蛋、奶及奶制品', en: 'Eggs & Dairy', icon: '🥛' },
+      { id: 'cooked_food', zh: '熟食', en: 'Cooked Food', icon: '🍗' },
+      { id: 'snacks', zh: '零食', en: 'Snacks', icon: '🍪' },
+      { id: 'drinks', zh: '饮料', en: 'Drinks', icon: '🧃' },
+      { id: 'toys', zh: '玩具', en: 'Toys', icon: '🧸' },
+      { id: 'tableware', zh: '餐具', en: 'Tableware', icon: '🍽️' }
+    ];
+
+    const BASE_ITEMS = [
+      { id: 'apple', category: 'fruits_veg', zh: '苹果', en: 'Apple', bg: '#FFE4E6', defaultCents: 150, artKey: 'apple' },
+      { id: 'banana', category: 'fruits_veg', zh: '香蕉', en: 'Banana', bg: '#FEF9C3', defaultCents: 120, artKey: 'banana' },
+      { id: 'watermelon', category: 'fruits_veg', zh: '西瓜', en: 'Watermelon', bg: '#DCFCE7', defaultCents: 350, artKey: 'watermelon' },
+      { id: 'strawberry', category: 'fruits_veg', zh: '草莓', en: 'Strawberry', bg: '#FFE4E6', defaultCents: 280, artKey: 'strawberry' },
+      { id: 'grapes', category: 'fruits_veg', zh: '葡萄', en: 'Grapes', bg: '#F3E8FF', defaultCents: 250, artKey: 'grapes' },
+      { id: 'orange', category: 'fruits_veg', zh: '橙子', en: 'Orange', bg: '#FFEDD5', defaultCents: 160, artKey: 'orange' },
+      { id: 'broccoli', category: 'fruits_veg', zh: '西兰花', en: 'Broccoli', bg: '#DCFCE7', defaultCents: 180, artKey: 'broccoli' },
+      { id: 'carrot', category: 'fruits_veg', zh: '胡萝卜', en: 'Carrot', bg: '#FFEDD5', defaultCents: 130, artKey: 'carrot' },
+      { id: 'eggplant', category: 'fruits_veg', zh: '茄子', en: 'Eggplant', bg: '#F3E8FF', defaultCents: 160, artKey: 'eggplant' },
+      { id: 'tomato', category: 'fruits_veg', zh: '西红柿', en: 'Tomato', bg: '#FFE4E6', defaultCents: 140, artKey: 'tomato' },
+      { id: 'potato', category: 'fruits_veg', zh: '土豆', en: 'Potato', bg: '#FEF3C7', defaultCents: 120, artKey: 'potato' },
+      { id: 'bok_choy', category: 'fruits_veg', zh: '小白菜', en: 'Bok Choy', bg: '#DCFCE7', defaultCents: 110, artKey: 'leafy_veg' },
+      { id: 'napa_cabbage', category: 'fruits_veg', zh: '白菜', en: 'Napa Cabbage', bg: '#DCFCE7', defaultCents: 130, artKey: 'leafy_veg' },
+      { id: 'cabbage', category: 'fruits_veg', zh: '包菜', en: 'Cabbage', bg: '#DCFCE7', defaultCents: 110, artKey: 'cabbage' },
+      { id: 'chicken', category: 'meat_seafood', zh: '鸡肉', en: 'Chicken', bg: '#FFEDD5', defaultCents: 380, artKey: 'chicken' },
+      { id: 'beef', category: 'meat_seafood', zh: '牛肉', en: 'Beef', bg: '#FFE4E6', defaultCents: 480, artKey: 'beef' },
+      { id: 'pork', category: 'meat_seafood', zh: '猪肉', en: 'Pork', bg: '#FCE7F3', defaultCents: 360, artKey: 'pork' },
+      { id: 'fish', category: 'meat_seafood', zh: '鲜鱼', en: 'Fish', bg: '#E0F2FE', defaultCents: 340, artKey: 'fish' },
+      { id: 'abalone', category: 'meat_seafood', zh: '鲍鱼', en: 'Abalone', bg: '#F3E8FF', defaultCents: 520, artKey: 'abalone' },
+      { id: 'clam', category: 'meat_seafood', zh: '贝壳', en: 'Clam', bg: '#FEF3C7', defaultCents: 290, artKey: 'clam' },
+      { id: 'eggs', category: 'eggs_dairy', zh: '鸡蛋', en: 'Eggs', bg: '#FFFBEB', defaultCents: 240, artKey: 'egg' },
+      { id: 'quail_eggs', category: 'eggs_dairy', zh: '鹌鹑蛋', en: 'Quail Eggs', bg: '#FEF9C3', defaultCents: 210, artKey: 'quail_egg' },
+      { id: 'milk', category: 'eggs_dairy', zh: '牛奶', en: 'Milk', bg: '#E0F2FE', defaultCents: 220, artKey: 'milk' },
+      { id: 'yogurt', category: 'eggs_dairy', zh: '酸奶', en: 'Yogurt', bg: '#FCE7F3', defaultCents: 190, artKey: 'yogurt' },
+      { id: 'cheese', category: 'eggs_dairy', zh: '芝士', en: 'Cheese', bg: '#FEF9C3', defaultCents: 260, artKey: 'cheese' },
+      { id: 'yakult', category: 'eggs_dairy', zh: '养乐多', en: 'Yakult', bg: '#FFE4E6', defaultCents: 230, artKey: 'yakult' },
+      { id: 'roast_chicken', category: 'cooked_food', zh: '烤鸡', en: 'Roast Chicken', bg: '#FFEDD5', defaultCents: 550, artKey: 'roast_chicken' },
+      { id: 'roast_duck', category: 'cooked_food', zh: '烤鸭', en: 'Roast Duck', bg: '#FEF3C7', defaultCents: 580, artKey: 'roast_duck' },
+      { id: 'sushi', category: 'cooked_food', zh: '寿司', en: 'Sushi', bg: '#E0F2FE', defaultCents: 320, artKey: 'sushi' },
+      { id: 'hand_roll', category: 'cooked_food', zh: '手卷', en: 'Hand Roll', bg: '#DCFCE7', defaultCents: 280, artKey: 'hand_roll' },
+      { id: 'bear_biscuits', category: 'snacks', zh: '小熊饼干', en: 'Teddy Biscuits', bg: '#FEF9C3', defaultCents: 180, artKey: 'bear_biscuit' },
+      { id: 'plum', category: 'snacks', zh: '话梅', en: 'Preserved Plum', bg: '#FCE7F3', defaultCents: 140, artKey: 'plum' },
+      { id: 'chocolate', category: 'snacks', zh: '巧克力', en: 'Chocolate', bg: '#FFEDD5', defaultCents: 220, artKey: 'chocolate' },
+      { id: 'oat_bar', category: 'snacks', zh: '燕麦棒', en: 'Oat Bar', bg: '#FEF3C7', defaultCents: 160, artKey: 'oat_bar' },
+      { id: 'gummy', category: 'snacks', zh: '软糖', en: 'Gummy Candy', bg: '#FFE4E6', defaultCents: 150, artKey: 'gummy' },
+      { id: 'lollipop', category: 'snacks', zh: '棒棒糖', en: 'Lollipop', bg: '#FCE7F3', defaultCents: 80, artKey: 'lollipop' },
+      { id: 'marshmallow', category: 'snacks', zh: '棉花糖', en: 'Marshmallow', bg: '#FFFDF9', defaultCents: 170, artKey: 'marshmallow' },
+      { id: 'soda', category: 'drinks', zh: '碳酸饮料', en: 'Soda', bg: '#FFE4E6', defaultCents: 160, artKey: 'soda' },
+      { id: 'orange_juice', category: 'drinks', zh: '橙汁', en: 'Orange Juice', bg: '#FFEDD5', defaultCents: 180, artKey: 'orange_juice' },
+      { id: 'apple_juice', category: 'drinks', zh: '苹果汁', en: 'Apple Juice', bg: '#FEF9C3', defaultCents: 180, artKey: 'apple_juice' },
+      { id: 'mineral_water', category: 'drinks', zh: '矿泉水', en: 'Mineral Water', bg: '#E0F2FE', defaultCents: 100, artKey: 'water' },
+      { id: 'coffee', category: 'drinks', zh: '咖啡', en: 'Coffee', bg: '#FEF3C7', defaultCents: 240, artKey: 'coffee' },
+      { id: 'tea', category: 'drinks', zh: '茶', en: 'Tea', bg: '#DCFCE7', defaultCents: 170, artKey: 'tea' },
+      { id: 'energy_drink', category: 'drinks', zh: '能量饮料', en: 'Energy Drink', bg: '#EFE6FF', defaultCents: 250, artKey: 'energy_drink' },
+      { id: 'teddy_bear', category: 'toys', zh: '小熊玩偶', en: 'Teddy Bear', bg: '#FEF3C7', defaultCents: 490, artKey: 'toy_bear' },
+      { id: 'building_blocks', category: 'toys', zh: '彩虹积木', en: 'Blocks', bg: '#F3E8FF', defaultCents: 380, artKey: 'toy_blocks' },
+      { id: 'cutting_board', category: 'tableware', zh: '菜板', en: 'Cutting Board', bg: '#FEF3C7', defaultCents: 240, artKey: 'cutting_board' },
+      { id: 'fork', category: 'tableware', zh: '叉子', en: 'Fork', bg: '#F1F5F9', defaultCents: 80, artKey: 'fork' },
+      { id: 'butter_knife', category: 'tableware', zh: '黄油刀', en: 'Butter Knife', bg: '#F1F5F9', defaultCents: 90, artKey: 'butter_knife' },
+      { id: 'plate', category: 'tableware', zh: '碟子', en: 'Plate', bg: '#E0F2FE', defaultCents: 150, artKey: 'plate' },
+      { id: 'bowl', category: 'tableware', zh: '碗', en: 'Bowl', bg: '#FCE7F3', defaultCents: 140, artKey: 'bowl' },
+      { id: 'spoon', category: 'tableware', zh: '勺子', en: 'Spoon', bg: '#F1F5F9', defaultCents: 80, artKey: 'spoon' }
+    ];
+
+    let allCategories = [];
+    let allItems = [];
+    let pricesCents = {};
+    let stockMap = {};
+    let currentSuggestion = null;
+    let uploadedPhotoDataUrl = '';
+
+    function getStorage(key, fb) {
+      try { const r = localStorage.getItem(key); return r !== null ? JSON.parse(r) : fb; } catch (e) { return fb; }
+    }
+    function setStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function removeStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function roundToEvenDimeCents(cents) {
+      const clean = Math.max(10, Math.round(Number(cents) || 100));
+      return Math.max(10, Math.round(clean / 10) * 10);
+    }
+
+    function showToast(msg) {
+      let wrap = document.getElementById('toastBox');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'toastBox';
+        wrap.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-11/12 max-w-md';
+        document.body.appendChild(wrap);
+      }
+      const d = document.createElement('div');
+      d.className = 'pixel-box-sm bg-[#FFFDF9] px-4 py-2.5 text-xs sm:text-sm font-black text-[#3B2848] text-center shadow-lg';
+      d.textContent = msg;
+      wrap.appendChild(d);
+      setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity 0.25s ease'; setTimeout(() => d.remove(), 260); }, 3000);
+    }
+
+    function matchArtKey(zh = '', en = '', cat = '') {
+      const t = `${zh} ${en}`.toLowerCase();
+      for (const entry of BILINGUAL_DICT) {
+        if (t.includes(entry.zh.toLowerCase()) || t.includes(entry.en.toLowerCase())) return entry.art;
+      }
+      const fb = {
+        fruits_veg: 'apple',
+        meat_seafood: 'fish',
+        eggs_dairy: 'milk',
+        cooked_food: 'roast_chicken',
+        snacks: 'bear_biscuit',
+        drinks: 'water',
+        toys: 'toy_bear',
+        tableware: 'plate'
+      };
+      return fb[cat] || 'bear_biscuit';
+    }
+
+    function renderItemArt(item) {
+      if (item && item.customImageUrl) return `<img src="${item.customImageUrl}" alt="${item.zh}" class="w-full h-full object-contain rounded-lg" />`;
+      const key = (item && item.artKey && ArtTemplates[item.artKey]) ? item.artKey : matchArtKey(item?.zh, item?.en, item?.category);
+      return ArtTemplates[key] || ArtTemplates.bear_biscuit;
+    }
+
+    function syncData() {
+      if (getStorage(STORAGE_KEYS.VERSION, '') !== CATALOG_VERSION) {
+        removeStorage(STORAGE_KEYS.PRICES);
+        removeStorage(STORAGE_KEYS.STOCK);
+        removeStorage(STORAGE_KEYS.CUSTOM_PRODUCTS);
+        removeStorage(STORAGE_KEYS.DELETED_PRODUCTS);
+        removeStorage(STORAGE_KEYS.CUSTOM_CATEGORIES);
+        setStorage(STORAGE_KEYS.VERSION, CATALOG_VERSION);
+      }
+
+      const customCats = getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []);
+      const cMap = new Map();
+      BASE_CATEGORIES.forEach(c => cMap.set(c.id, c));
+      (Array.isArray(customCats) ? customCats : []).forEach(c => { if (c && c.id && c.zh) cMap.set(c.id, c); });
+      allCategories = Array.from(cMap.values());
+
+      const customItems = getStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, []);
+      const deletedIds = getStorage(STORAGE_KEYS.DELETED_PRODUCTS, []);
+      const pMap = new Map();
+      [...BASE_ITEMS, ...(Array.isArray(customItems) ? customItems : [])].forEach(it => {
+        if (it && it.id && !deletedIds.includes(it.id)) pMap.set(it.id, it);
+      });
+      allItems = Array.from(pMap.values());
+
+      pricesCents = getStorage(STORAGE_KEYS.PRICES, {});
+      stockMap = getStorage(STORAGE_KEYS.STOCK, {});
+      allItems.forEach(it => {
+        if (typeof pricesCents[it.id] !== 'number') pricesCents[it.id] = roundToEvenDimeCents(it.defaultCents || 150);
+        if (typeof stockMap[it.id] !== 'number') stockMap[it.id] = 20;
+      });
+      setStorage(STORAGE_KEYS.PRICES, pricesCents);
+      setStorage(STORAGE_KEYS.STOCK, stockMap);
+    }
+
+    function populateCategorySelects() {
+      const newCatSel = document.getElementById('newCatSelect');
+      const filterSel = document.getElementById('warehouseCatFilter');
+      const prevNew = newCatSel.value;
+      const prevFilter = filterSel.value;
+
+      newCatSel.innerHTML = allCategories.map(c => `<option value="${c.id}">${c.icon} ${c.zh} (${c.en})</option>`).join('');
+      filterSel.innerHTML = `<option value="all">🌈 全部一级菜单 (${allCategories.length}类)</option>` +
+        allCategories.map(c => `<option value="${c.id}">${c.icon} ${c.zh}</option>`).join('');
+
+      if (prevNew && allCategories.some(c => c.id === prevNew)) newCatSel.value = prevNew;
+      if (prevFilter) filterSel.value = prevFilter;
+
+      const customCats = getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []);
+      document.getElementById('categoryChipsWrap').innerHTML = allCategories.map(c => {
+        const isCustom = customCats.some(x => x.id === c.id);
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-[#3B2848] text-xs font-black">
+            <span>${c.icon} ${c.zh}</span>
+            ${isCustom ? `<button type="button" onclick="removeCustomCategory('${c.id}')" class="text-[#E11D48] hover:scale-110" title="删除自定义菜单">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function onBilingualInput(sourceLang) {
+      const zhVal = document.getElementById('newZhInput').value.trim();
+      const enVal = document.getElementById('newEnInput').value.trim();
+      const sugText = document.getElementById('translationSuggestionText');
+      const applyBtn = document.getElementById('btnApplySuggestion');
+      currentSuggestion = null;
+      applyBtn.classList.add('hidden');
+
+      if (sourceLang === 'zh' && zhVal) {
+        const hit = BILINGUAL_DICT.find(d => d.zh === zhVal || d.zh.includes(zhVal) || zhVal.includes(d.zh));
+        if (hit && (!enVal || enVal.toLowerCase() !== hit.en.toLowerCase())) {
+          currentSuggestion = { field: 'en', value: hit.en };
+          sugText.textContent = `检测到中文「${zhVal}」，建议英文：${hit.en}`;
+          applyBtn.classList.remove('hidden');
+        } else sugText.textContent = '未命中词典，可自由填写英文名称或上传图片';
+      } else if (sourceLang === 'en' && enVal) {
+        const q = enVal.toLowerCase();
+        const hit = BILINGUAL_DICT.find(d => d.en.toLowerCase() === q || d.en.toLowerCase().includes(q) || q.includes(d.en.toLowerCase()));
+        if (hit && (!zhVal || zhVal !== hit.zh)) {
+          currentSuggestion = { field: 'zh', value: hit.zh };
+          sugText.textContent = `Detected "${enVal}", suggested Chinese: ${hit.zh}`;
+          applyBtn.classList.remove('hidden');
+        } else sugText.textContent = 'No dictionary match; feel free to type Chinese name';
+      } else {
+        sugText.textContent = '输入中文或英文后自动提示对应词汇';
+      }
+      refreshNewItemPreview();
+    }
+
+    function applyTranslationSuggestion() {
+      if (!currentSuggestion) return;
+      if (currentSuggestion.field === 'en') document.getElementById('newEnInput').value = currentSuggestion.value;
+      else if (currentSuggestion.field === 'zh') document.getElementById('newZhInput').value = currentSuggestion.value;
+      document.getElementById('btnApplySuggestion').classList.add('hidden');
+      refreshNewItemPreview();
+    }
+
+    function handlePhotoUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { uploadedPhotoDataUrl = ev.target.result || ''; refreshNewItemPreview(); showToast('📷 已载入自定义图片！'); };
+      reader.readAsDataURL(file);
+    }
+
+    function refreshNewItemPreview() {
+      const zh = document.getElementById('newZhInput').value.trim();
+      const en = document.getElementById('newEnInput').value.trim();
+      const cat = document.getElementById('newCatSelect').value;
+      document.getElementById('newItemArtPreview').innerHTML = renderItemArt({ zh, en, category: cat, customImageUrl: uploadedPhotoDataUrl });
+    }
+
+    function getFilteredItems() {
+      const q = (document.getElementById('warehouseSearch').value || '').trim().toLowerCase();
+      const cat = document.getElementById('warehouseCatFilter').value;
+      return allItems.filter(it => {
+        const mCat = cat === 'all' || it.category === cat;
+        const mQ = !q || it.zh.toLowerCase().includes(q) || it.en.toLowerCase().includes(q);
+        return mCat && mQ;
+      });
+    }
+
+    async function batchAddStock() {
+      const addQty = Math.max(1, parseInt(document.getElementById('batchRestockQty').value, 10) || 10);
+      const targets = getFilteredItems();
+      if (!targets.length) { showToast('⚠️ 当前筛选下没有可补货的商品'); return; }
+      targets.forEach(it => { stockMap[it.id] = (Number(stockMap[it.id]) || 0) + addQty; });
+      setStorage(STORAGE_KEYS.STOCK, stockMap);
+      renderWarehouseList();
+      showToast(`📦 已为 ${targets.length} 件商品统一补货 +${addQty} 件！`);
+      await pushToCloudSilent();
+    }
+
+    async function batchSetStock(fixedQty) {
+      const targets = getFilteredItems();
+      if (!targets.length) return;
+      targets.forEach(it => { stockMap[it.id] = fixedQty; });
+      setStorage(STORAGE_KEYS.STOCK, stockMap);
+      renderWarehouseList();
+      showToast(`🔄 已将 ${targets.length} 件商品库存设为 ${fixedQty} 件！`);
+      await pushToCloudSilent();
+    }
+
+    async function batchAdjustPriceDimes(pct) {
+      const targets = getFilteredItems();
+      if (!targets.length) return;
+      targets.forEach(it => {
+        const cur = Number(pricesCents[it.id]) || 100;
+        pricesCents[it.id] = roundToEvenDimeCents(cur * (1 + pct / 100));
+      });
+      setStorage(STORAGE_KEYS.PRICES, pricesCents);
+      renderWarehouseList();
+      showToast(`💲 已为 ${targets.length} 件商品调价 ${pct > 0 ? `+${pct}%` : `${pct}%`}（已对齐整角）！`);
+      await pushToCloudSilent();
+    }
+
+    async function saveSingleItem(id) {
+      const pEl = document.getElementById(`price_${id}`);
+      const sEl = document.getElementById(`stock_${id}`);
+      if (!pEl || !sEl) return;
+      const priceNum = parseFloat(pEl.value);
+      const stockNum = parseInt(sEl.value, 10);
+      if (isNaN(priceNum) || priceNum < 0.1 || isNaN(stockNum) || stockNum < 0) {
+        showToast('⚠️ 请输入有效的单价与库存！');
+        return;
+      }
+      const alignedCents = roundToEvenDimeCents(priceNum * 100);
+      pricesCents[id] = alignedCents;
+      stockMap[id] = stockNum;
+      setStorage(STORAGE_KEYS.PRICES, pricesCents);
+      setStorage(STORAGE_KEYS.STOCK, stockMap);
+      renderWarehouseList();
+      showToast(`✅ 已保存单价 $${(alignedCents / 100).toFixed(2)}，库存 ${stockNum} 件`);
+      await pushToCloudSilent();
+    }
+
+    async function deleteSingleItem(id) {
+      setStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, getStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, []).filter(x => x.id !== id));
+      const deleted = getStorage(STORAGE_KEYS.DELETED_PRODUCTS, []);
+      if (!deleted.includes(id)) { deleted.push(id); setStorage(STORAGE_KEYS.DELETED_PRODUCTS, deleted); }
+      delete pricesCents[id];
+      delete stockMap[id];
+      setStorage(STORAGE_KEYS.PRICES, pricesCents);
+      setStorage(STORAGE_KEYS.STOCK, stockMap);
+      syncData();
+      renderWarehouseList();
+      showToast('🗑️ 商品已下架删除');
+      await pushToCloudSilent();
+    }
+
+    async function removeCustomCategory(catId) {
+      setStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []).filter(c => c.id !== catId));
+      syncData();
+      populateCategorySelects();
+      renderWarehouseList();
+      showToast('已删除自定义一级菜单');
+      await pushToCloudSilent();
+    }
+
+    function renderWarehouseList() {
+      const wrap = document.getElementById('warehouseList');
+      const list = getFilteredItems();
+      if (!list.length) {
+        wrap.innerHTML = `<div class="pixel-box-sm bg-[#FFF9F2] p-8 text-center font-extrabold text-gray-500">没有符合条件的商品</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(item => {
+        const priceStr = ((pricesCents[item.id] || 100) / 100).toFixed(2);
+        const st = stockMap[item.id] ?? 0;
+        const catObj = allCategories.find(c => c.id === item.category);
+        return `
+          <div class="pixel-box-sm bg-white p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-xl border-2 border-[#3B2848] p-1 flex items-center justify-center overflow-hidden shrink-0" style="background-color:${item.bg || '#FFE4E6'};">${renderItemArt(item)}</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-black text-base text-[#3B2848]">${item.zh}</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-[#7C4DFF]">${item.en}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EFE6FF] text-[#6B4C7A]">${catObj ? `${catObj.icon} ${catObj.zh}` : item.category}</span>
+                </div>
+                <div class="text-xs font-bold text-gray-500 mt-1">
+                  单价：<span class="text-[#16A34A]">$${priceStr}</span> · 库存：<span class="text-[#0284C7]">${st} 件</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1 text-xs font-extrabold">
+                <span>$:</span>
+                <input type="number" step="0.10" min="0.10" max="99.90" id="price_${item.id}" value="${priceStr}" class="pixel-input w-20 px-2 py-1.5 text-sm text-right" />
+              </label>
+              <label class="flex items-center gap-1 text-xs font-extrabold">
+                <span>存量:</span>
+                <input type="number" min="0" max="999" id="stock_${item.id}" value="${st}" class="pixel-input w-16 px-2 py-1.5 text-sm text-center" />
+              </label>
+              <button type="button" onclick="saveSingleItem('${item.id}')" class="pixel-btn btn-sky px-3 py-1.5 text-xs sm:text-sm">💾 保存</button>
+              <button type="button" onclick="deleteSingleItem('${item.id}')" class="pixel-btn btn-pink px-3 py-1.5 text-xs sm:text-sm">🗑️ 删除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getSheetUrl() { return getStorage(STORAGE_KEYS.SHEET_URL, ''); }
+
+    function refreshCloudUI() {
+      const url = getSheetUrl();
+      const inp = document.getElementById('sheetUrlInput');
+      const badge = document.getElementById('cloudBadge');
+      const syncTxt = document.getElementById('lastSyncText');
+      const shareBtn = document.getElementById('btnCopyShare');
+      if (url && !inp.value) inp.value = url;
+
+      if (url) {
+        badge.textContent = '🟢 已连接 Google Sheet';
+        badge.className = 'px-3 py-1 rounded-full bg-[#DCFCE7] border-2 border-[#3B2848] text-xs font-black text-[#16A34A] self-start';
+        shareBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = '⚪ 未连接云端';
+        badge.className = 'px-3 py-1 rounded-full bg-white border-2 border-[#3B2848] text-xs font-black text-gray-500 self-start';
+        shareBtn.classList.add('hidden');
+      }
+      const t = getStorage(STORAGE_KEYS.LAST_SYNC_TIME, '');
+      syncTxt.textContent = t ? `最近同步：${t}` : '最近同步：尚未同步';
+    }
+
+    async function saveAndPullCloud() {
+      const raw = document.getElementById('sheetUrlInput').value.trim();
+      if (!raw) { setStorage(STORAGE_KEYS.SHEET_URL, ''); refreshCloudUI(); return; }
+      if (!raw.startsWith('https://script.google.com/')) { showToast('⚠️ 请输入以 https://script.google.com/ 开头的网址'); return; }
+      setStorage(STORAGE_KEYS.SHEET_URL, raw);
+      refreshCloudUI();
+      showToast('⏳ 正在拉取 Google Sheet 数据...');
+      try {
+        const sep = raw.includes('?') ? '&' : '?';
+        const res = await fetch(`${raw}${sep}action=pull&t=${Date.now()}`, { redirect: 'follow' });
+        const data = await res.json();
+        if (data && data.ok && data.hasData) {
+          if (Array.isArray(data.customCategories)) setStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, data.customCategories);
+          if (Array.isArray(data.products)) {
+            const baseIds = new Set(BASE_ITEMS.map(i => i.id));
+            const cloudIds = new Set();
+            const nPrices = {};
+            const nStock = {};
+            const nCustom = [];
+            data.products.forEach(p => {
+              if (!p.id) return;
+              cloudIds.add(p.id);
+              nPrices[p.id] = roundToEvenDimeCents(p.priceCents || 150);
+              nStock[p.id] = Math.max(0, Math.floor(Number(p.stock) || 0));
+              if (!baseIds.has(p.id)) {
+                nCustom.push({ id: p.id, category: p.category || 'snacks', zh: p.zh || '新商品', en: p.en || 'New Item', bg: p.bg || '#FFE4E6', artKey: p.artKey || '', customImageUrl: p.customImageUrl || '' });
+              }
+            });
+            setStorage(STORAGE_KEYS.PRICES, nPrices);
+            setStorage(STORAGE_KEYS.STOCK, nStock);
+            setStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, nCustom);
+            setStorage(STORAGE_KEYS.DELETED_PRODUCTS, BASE_ITEMS.filter(x => !cloudIds.has(x.id)).map(x => x.id));
+          }
+          if (data.members) setStorage(STORAGE_KEYS.MEMBERS, data.members);
+          if (data.cashiers) setStorage(STORAGE_KEYS.CASHIERS, data.cashiers);
+          if (data.rewards) setStorage(STORAGE_KEYS.REWARDS, data.rewards);
+          setStorage(STORAGE_KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
+          syncData();
+          populateCategorySelects();
+          renderWarehouseList();
+          refreshCloudUI();
+          showToast('☁️ 云端数据拉取并同步成功！');
+        } else {
+          await pushLocalToCloud();
+        }
+      } catch (e) {
+        showToast('⚠️ 云端拉取失败，请检查权限是否设为「任何人 (Anyone)」');
+      }
+    }
+
+    async function pushToCloudSilent() {
+      const url = getSheetUrl();
+      if (!url) return;
+      const baseIds = new Set(BASE_ITEMS.map(i => i.id));
+      const products = allItems.map(it => ({
+        id: it.id,
+        category: it.category,
+        zh: it.zh,
+        en: it.en,
+        priceCents: pricesCents[it.id] || 100,
+        stock: stockMap[it.id] ?? 0,
+        bg: it.bg || '#FFE4E6',
+        artKey: it.artKey || matchArtKey(it.zh, it.en, it.category),
+        customImageUrl: it.customImageUrl || '',
+        isCustom: !baseIds.has(it.id)
+      }));
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'push',
+          products,
+          customCategories: getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []),
+          rewards: getStorage(STORAGE_KEYS.REWARDS, { stars: 0, orders: 0 }),
+          members: getStorage(STORAGE_KEYS.MEMBERS, {}),
+          cashiers: getStorage(STORAGE_KEYS.CASHIERS, {})
+        })
+      });
+      setStorage(STORAGE_KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
+      refreshCloudUI();
+    }
+
+    async function pushLocalToCloud() {
+      const raw = document.getElementById('sheetUrlInput').value.trim();
+      if (raw && raw.startsWith('https://script.google.com/')) setStorage(STORAGE_KEYS.SHEET_URL, raw);
+      if (!getSheetUrl()) { showToast('⚠️ 请先粘贴 Google Apps Script 网址！'); return; }
+      await pushToCloudSilent();
+      showToast('✅ 已将仓库数据推送至 Google Sheet！');
+    }
+
+    function copyShareLink() {
+      const u = getSheetUrl();
+      if (!u) return;
+      const base = window.location.href.replace(/warehouse\.html.*$/, 'index.html');
+      navigator.clipboard?.writeText(`${base}?sheetUrl=${encodeURIComponent(u)}`);
+      showToast('🔗 已复制含云端参数的收银台链接！');
+    }
+
+    function enterWarehouseDashboard() {
+      document.getElementById('adminAuthGate').classList.add('hidden');
+      document.getElementById('warehousePanel').classList.remove('hidden');
+      syncData();
+      populateCategorySelects();
+      refreshNewItemPreview();
+      renderWarehouseList();
+      refreshCloudUI();
+    }
+
+    function lockAdminSession() {
+      sessionStorage.removeItem(ADMIN_AUTH.sessionKey);
+      document.getElementById('warehousePanel').classList.add('hidden');
+      document.getElementById('adminAuthGate').classList.remove('hidden');
+      document.getElementById('adminPassInput').value = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('adminIdInput').value = 'DAD';
+
+      document.getElementById('adminAuthForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idVal = document.getElementById('adminIdInput').value.trim().toUpperCase();
+        const passVal = document.getElementById('adminPassInput').value.trim();
+        if (idVal === ADMIN_AUTH.id && passVal === ADMIN_AUTH.pass) {
+          sessionStorage.setItem(ADMIN_AUTH.sessionKey, '1');
+          setStorage(STORAGE_KEYS.WAREHOUSE_ADMIN, ADMIN_AUTH.id);
+          showToast('🔓 验证通过，欢迎仓库管理员 DAD！');
+          enterWarehouseDashboard();
+        } else {
+          showToast('❌ 管理员 ID 或密码错误（提示：DAD / 8888）');
+        }
+      });
+
+      document.getElementById('addCategoryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const zh = document.getElementById('newCatZh').value.trim();
+        const en = document.getElementById('newCatEn').value.trim() || zh;
+        const icon = document.getElementById('newCatIcon').value.trim() || '🌟';
+        if (!zh) return;
+        const id = `cat_${Date.now()}`;
+        const customCats = getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []);
+        customCats.push({ id, zh, en, icon });
+        setStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, customCats);
+        document.getElementById('newCatZh').value = '';
+        document.getElementById('newCatEn').value = '';
+        syncData();
+        populateCategorySelects();
+        document.getElementById('newCatSelect').value = id;
+        showToast(`🗂️ 已新增一级菜单：${icon} ${zh}`);
+        await pushToCloudSilent();
+      });
+
+      document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const zh = document.getElementById('newZhInput').value.trim();
+        const en = document.getElementById('newEnInput').value.trim();
+        const category = document.getElementById('newCatSelect').value;
+        const priceNum = parseFloat(document.getElementById('newPriceInput').value);
+        const stockNum = parseInt(document.getElementById('newStockInput').value, 10);
+        if (!zh || !en) { showToast('⚠️ 请填写中英文商品名称！'); return; }
+
+        const id = `item_${Date.now()}_${Math.floor(Math.random() * 900 + 100)}`;
+        const artKey = matchArtKey(zh, en, category);
+        const newItem = { id, category, zh, en, bg: '#FFE4E6', artKey, customImageUrl: uploadedPhotoDataUrl || '' };
+
+        const customItems = getStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, []);
+        customItems.push(newItem);
+        setStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, customItems);
+
+        pricesCents[id] = roundToEvenDimeCents((priceNum || 2.4) * 100);
+        stockMap[id] = Math.max(0, stockNum || 0);
+        setStorage(STORAGE_KEYS.PRICES, pricesCents);
+        setStorage(STORAGE_KEYS.STOCK, stockMap);
+
+        document.getElementById('newZhInput').value = '';
+        document.getElementById('newEnInput').value = '';
+        document.getElementById('newPhotoFileInput').value = '';
+        uploadedPhotoDataUrl = '';
+        currentSuggestion = null;
+        document.getElementById('btnApplySuggestion').classList.add('hidden');
+        document.getElementById('translationSuggestionText').textContent = '输入中文或英文后自动提示对应词汇';
+
+        syncData();
+        renderWarehouseList();
+        refreshNewItemPreview();
+        showToast(`🎉 已上架商品「${zh} / ${en}」！`);
+        await pushToCloudSilent();
+      });
+
+      if (sessionStorage.getItem(ADMIN_AUTH.sessionKey) === '1') enterWarehouseDashboard();
+    });
+  </script>
+</body>
+</html>
