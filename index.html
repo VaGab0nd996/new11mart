@@ -1414,19 +1414,19 @@
         }
         return list[0];
       },
-formatForSpeech(text, langCode) {
-  let out = String(text || '');
-  const code = String(langCode || '').toLowerCase();
-  if (code.startsWith('zh')) {
-    out = out.replace(/小店长/g, '小店掌');
-  }
-  if (code.startsWith('en')) {
-    out = out.replace(/\byiyi\b/gi, 'yi yi');
-  }
-  return out;
-},
-      makeUtterance(text, langCode) {
-	const spokenText = this.formatForSpeech(text, langCode);
+	formatForSpeech(text, langCode) {
+		let out = String(text || '');
+		const code = String(langCode || '').toLowerCase();
+		if (code.startsWith('zh')) {
+			out = out.replace(/小店长/g, '小店掌');
+  		}
+  		if (code.startsWith('en')) {
+  		  out = out.replace(/\byiyi\b/gi, 'yi yi');
+ 		 }
+ 		 return out;
+		},
+	makeUtterance(text, langCode) {
+		const spokenText = this.formatForSpeech(text, langCode);
         const u = new SpeechSynthesisUtterance(text);
         u.lang = langCode;
         u.pitch = 1.12;
