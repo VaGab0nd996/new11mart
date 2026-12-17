@@ -227,14 +227,14 @@
       <form id="loginForm" class="space-y-4">
         <div>
           <label for="staffNameInput" class="block text-sm font-extrabold mb-1.5 text-[#3B2848]">
-            👩‍💼 收银员 ID / 姓名 / Cashier Name <span class="text-[#FF85B3]">*</span>
+            👩‍💼 收银员 ID / 姓名 / Cashier ID or Name <span class="text-[#FF85B3]">*</span>
           </label>
           <input
             type="text"
             id="staffNameInput"
             oninput="handleUpperInput(this)"
             class="pixel-input w-full px-4 py-3 text-base"
-            placeholder="输入任意收银员 ID 或姓名（如 YIYI / 小依）"
+            placeholder="输入收银员 ID 或姓名 / Enter Cashier ID or Name (e.g. YIYI)"
             maxlength="20"
             autocomplete="off"
           />
@@ -242,13 +242,13 @@
 
         <div>
           <label for="staffPassInput" class="block text-sm font-extrabold mb-1.5 text-[#3B2848]">
-            🔑 收银员密码 / Password <span class="text-xs font-normal text-gray-500">(默认 1234)</span>
+            🔑 收银员密码 / Cashier Password <span class="text-xs font-normal text-gray-500">(默认 1234 / Default 1234)</span>
           </label>
           <input
             type="password"
             id="staffPassInput"
             class="pixel-input w-full px-4 py-3 text-base"
-            placeholder="默认密码 1234"
+            placeholder="默认密码 1234 / Default 1234"
             value="1234"
             maxlength="16"
           />
@@ -268,8 +268,8 @@
       </div>
 
       <div class="mt-5 pt-4 border-t-2 border-dashed border-[#E9D5FF] flex justify-around text-xs font-bold text-[#6B4C7A]">
-        <span>⭐ 累计星星：<strong id="loginTotalStars" class="text-[#CA8A04]">0</strong></span>
-        <span>🛍️ 累计收银：<strong id="loginTotalOrders" class="text-[#0284C7]">0</strong> 单</span>
+        <span>⭐ 累计星星 / Stars：<strong id="loginTotalStars" class="text-[#CA8A04]">0</strong></span>
+        <span>🛍️ 累计收银 / Orders：<strong id="loginTotalOrders" class="text-[#0284C7]">0</strong> 单 / orders</span>
       </div>
     </main>
   </section>
@@ -297,9 +297,9 @@
                 id="searchInput"
                 oninput="handleSearch(this.value)"
                 class="pixel-input w-full pl-10 pr-9 py-2 text-sm sm:text-base"
-                placeholder="搜索中文或英文商品，如：草莓 / Milk / Fork..."
+                placeholder="搜索中文或英文商品 / Search ZH or EN, e.g. 草莓 / Milk / Fork..."
               />
-              <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 font-bold">✕</button>
+              <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 font-bold" title="清除 / Clear">✕</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="categoryTabs"></div>
@@ -323,7 +323,7 @@
               <span>实时购物车 / Live Cart</span>
             </h3>
             <button type="button" onclick="clearAllCart()" id="btnClearCart" class="hidden pixel-btn btn-white px-2.5 py-1 text-xs text-[#E11D48]">
-              🗑️ 清空
+              🗑️ 清空 / Clear
             </button>
           </div>
 
@@ -332,7 +332,7 @@
           <div class="pt-3 border-t-3 border-[#3B2848] space-y-3 bg-[#FFF9F2] -mx-4 -mb-4 p-4 rounded-b-[13px]">
             <div class="flex justify-between items-center text-sm font-extrabold text-[#6B4C7A]">
               <span>商品总件数 / Items:</span>
-              <span id="liveCartCount" class="text-lg font-black text-[#7C4DFF]">0 件</span>
+              <span id="liveCartCount" class="text-lg font-black text-[#7C4DFF]">0 件 / items</span>
             </div>
             <div class="flex justify-between items-baseline">
               <span class="text-sm font-black text-[#3B2848]">商品小计 / Subtotal:</span>
@@ -358,7 +358,7 @@
             <span>收银服务确认 / Member, Bags &amp; Discount</span>
           </h2>
           <p class="text-xs sm:text-sm font-bold text-[#6B4C7A]">
-            请依次向顾客确认会员、塑料袋与优惠折扣！（每消费 10¢ 得 1 积分，不含塑料袋）
+            请依次向顾客确认会员、塑料袋与优惠折扣！（每消费 10¢ 得 1 积分，不含塑料袋 / 1 pt per 10¢, bags excluded）
           </p>
         </div>
         <button type="button" onclick="switchView('scan')" class="pixel-btn btn-yellow px-3.5 py-2 text-xs sm:text-sm">
@@ -372,15 +372,15 @@
             <div class="flex items-center justify-between">
               <span class="text-base font-black text-[#0284C7]">📱 1. 会员确认 / Membership</span>
               <button type="button" onclick="openMemberModal()" class="pixel-btn btn-sky px-3 py-1 text-xs">
-                重新询问
+                重新询问 / Ask Again
               </button>
             </div>
             <div id="memberStatusDisplay" class="mt-3 p-3 rounded-xl bg-white border-2 border-[#3B2848] text-sm font-extrabold text-[#3B2848]">
-              等待询问顾客...
+              等待询问顾客... / Waiting for customer...
             </div>
           </div>
           <p class="text-[11px] font-bold text-gray-500 mt-2">
-            会员以手机号为 ID，商品消费每 $0.10（10 cents）获得 1 积分。
+            会员以手机号为 ID，商品消费每 $0.10（10 cents）获得 1 积分。/ Phone is Member ID; 1 pt per $0.10 goods.
           </p>
         </div>
 
@@ -389,15 +389,15 @@
             <div class="flex items-center justify-between">
               <span class="text-base font-black text-[#16A34A]">🛍️ 2. 塑料袋 / Plastic Bags</span>
               <button type="button" onclick="openBagModal()" class="pixel-btn btn-mint px-3 py-1 text-xs">
-                重新询问
+                重新询问 / Ask Again
               </button>
             </div>
             <div id="bagStatusDisplay" class="mt-3 p-3 rounded-xl bg-white border-2 border-[#3B2848] text-sm font-extrabold text-[#3B2848]">
-              等待询问顾客...
+              等待询问顾客... / Waiting for customer...
             </div>
           </div>
           <p class="text-[11px] font-bold text-gray-500 mt-2">
-            每个塑料袋 <strong>1 角 ($0.10)</strong>，不计入会员积分计算。
+            每个塑料袋 <strong>1 角 ($0.10)</strong>，不计入会员积分计算。/ $0.10 per bag; excluded from points.
           </p>
         </div>
       </div>
@@ -407,23 +407,23 @@
           <div class="text-base font-black text-[#CA8A04]">
             🏷️ 3. 选择折扣优惠 / Select Discount
           </div>
-          <span class="text-xs font-bold text-gray-600">默认 0% 原价，点选折扣会播放语音提示</span>
+          <span class="text-xs font-bold text-gray-600">默认 0% 原价，点选折扣会播放中英文语音 / Default 0% OFF, tap for bilingual voice</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="discountOptions">
           <button type="button" data-disc="0" onclick="selectDiscount(0)" class="disc-card pixel-btn btn-white flex-col py-3 px-2 text-center">
-            <span class="text-base font-black">原价</span>
+            <span class="text-base font-black">原价 / Original</span>
             <span class="text-xs font-bold text-gray-500">0% OFF</span>
           </button>
           <button type="button" data-disc="10" onclick="selectDiscount(10)" class="disc-card pixel-btn btn-white flex-col py-3 px-2 text-center">
-            <span class="text-base font-black text-[#16A34A]">九折</span>
+            <span class="text-base font-black text-[#16A34A]">九折 / 10% Off</span>
             <span class="text-xs font-bold text-[#16A34A]">10% OFF</span>
           </button>
           <button type="button" data-disc="20" onclick="selectDiscount(20)" class="disc-card pixel-btn btn-white flex-col py-3 px-2 text-center">
-            <span class="text-base font-black text-[#0284C7]">八折</span>
+            <span class="text-base font-black text-[#0284C7]">八折 / 20% Off</span>
             <span class="text-xs font-bold text-[#0284C7]">20% OFF</span>
           </button>
           <button type="button" data-disc="30" onclick="selectDiscount(30)" class="disc-card pixel-btn btn-white flex-col py-3 px-2 text-center">
-            <span class="text-base font-black text-[#D95B8A]">七折</span>
+            <span class="text-base font-black text-[#D95B8A]">七折 / 30% Off</span>
             <span class="text-xs font-bold text-[#D95B8A]">30% OFF</span>
           </button>
         </div>
@@ -432,11 +432,11 @@
       <div class="pixel-box-sm bg-[#FFD6E5]/45 p-5">
         <div class="space-y-2 text-sm sm:text-base font-extrabold">
           <div class="flex justify-between">
-            <span class="text-gray-600">商品总计 (<span id="sumItemCount">0</span> 件) / Goods Subtotal:</span>
+            <span class="text-gray-600">商品总计 (<span id="sumItemCount">0</span> 件/items) / Goods Subtotal:</span>
             <span id="sumGoodsSubtotal">$0.00</span>
           </div>
           <div class="flex justify-between text-[#16A34A]">
-            <span>塑料袋费用 (<span id="sumBagCount">0</span> 个 × $0.10，不计积分):</span>
+            <span>塑料袋费用 (<span id="sumBagCount">0</span> 个/bags × $0.10, 不计积分/no pts):</span>
             <span id="sumBagFee">+$0.00</span>
           </div>
           <div class="flex justify-between text-[#7C4DFF]">
@@ -444,8 +444,8 @@
             <span id="sumDiscAmount">-$0.00</span>
           </div>
           <div class="flex justify-between text-[#0284C7] text-xs sm:text-sm">
-            <span>预计可获积分（10¢ = 1分，不含袋）:</span>
-            <span id="sumEstimatedPoints">+0 积分</span>
+            <span>预计可获积分 (10¢=1分, 不含袋) / Est. Points (10¢=1pt, no bags):</span>
+            <span id="sumEstimatedPoints">+0 积分 / pts</span>
           </div>
           <div class="border-t-2 border-dashed border-[#3B2848]/30 pt-3 flex justify-between items-baseline">
             <span class="text-lg font-black text-[#3B2848]">应付总金额 / Total Due:</span>
@@ -455,7 +455,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
           <button type="button" onclick="switchView('scan')" class="pixel-btn btn-white py-3 text-base">
-            ⬅️ 继续扫描商品
+            ⬅️ 继续扫描商品 / Keep Scanning
           </button>
           <button type="button" onclick="proceedToPaymentView()" class="pixel-btn btn-mint py-3 text-base sm:text-lg">
             💳 前往付款 / Proceed to Payment
@@ -475,15 +475,15 @@
             <span>收银台付款 / Payment Checkout</span>
           </h2>
           <p class="text-xs sm:text-sm font-bold text-[#6B4C7A]">
-            收银员 / Cashier: <span id="payStaffName" class="text-[#7C4DFF]">收银员</span>
+            收银员 / Cashier: <span id="payStaffName" class="text-[#7C4DFF]">收银员 / Cashier</span>
           </p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="announceBillSpeech()" class="pixel-btn btn-yellow px-3 py-2 text-xs sm:text-sm">
-            🔊 重播账单语音
+            🔊 重播账单语音 / Replay Bill Voice
           </button>
           <button type="button" onclick="switchView('service')" class="pixel-btn btn-white px-3.5 py-2 text-xs sm:text-sm">
-            ⬅️ 返回上一步
+            ⬅️ 返回上一步 / Back
           </button>
         </div>
       </div>
@@ -523,8 +523,8 @@
         <div class="max-w-xs mx-auto">
           <div class="text-5xl animate-swipe inline-block my-2">💳</div>
           <div class="w-48 h-3 bg-[#3B2848] rounded-full mx-auto mb-4"></div>
-          <h3 id="cardStatusTitle" class="text-xl font-black text-[#0284C7]">Processing Payment...</h3>
-          <p id="cardStatusSub" class="text-sm font-bold text-gray-600 mt-1">正在处理信用卡付款，请稍候...</p>
+          <h3 id="cardStatusTitle" class="text-xl font-black text-[#0284C7]">Processing Payment... / 正在刷卡</h3>
+          <p id="cardStatusSub" class="text-sm font-bold text-gray-600 mt-1">正在处理信用卡付款，请稍候... / Processing credit card payment...</p>
           <div class="w-full h-5 bg-white border-3 border-[#3B2848] rounded-full overflow-hidden mt-4 p-0.5">
             <div id="cardProgressBar" class="h-full bg-[#4ADE80] rounded-full transition-all duration-300" style="width: 10%;"></div>
           </div>
@@ -593,7 +593,7 @@
               <button type="button" onclick="pressKey('3')" class="pixel-btn btn-white py-3 text-xl">3</button>
               <button type="button" onclick="pressKey('.')" class="pixel-btn btn-yellow py-3 text-xl">.</button>
               <button type="button" onclick="pressKey('0')" class="pixel-btn btn-white py-3 text-xl">0</button>
-              <button type="button" onclick="pressKey('C')" class="pixel-btn btn-pink py-3 text-base">清除 C</button>
+              <button type="button" onclick="pressKey('C')" class="pixel-btn btn-pink py-3 text-base">清除 / Clear</button>
             </div>
           </div>
         </div>
@@ -615,14 +615,17 @@
       <h2 class="font-pixel text-base sm:text-xl text-[#16A34A] leading-snug">
         支付成功，谢谢您支持依依的大苹果超市。
       </h2>
+      <p class="text-sm sm:text-base font-black text-[#16A34A] mt-1">
+        Payment successful! Thank you for supporting YiYi's Big Apple Supermart.
+      </p>
       <div class="text-sm sm:text-base font-extrabold text-[#7C4DFF] mt-1">
-        请您为本次购物体验打分：
+        请您为本次购物体验打分： / Please rate your shopping experience:
       </div>
 
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FEF9C3] border-2 border-[#3B2848] mt-3 shadow-xs">
         <span class="text-lg animate-twinkle">⭐</span>
         <span id="rewardEarnedText" class="text-xs sm:text-sm font-black text-[#CA8A04]">
-          本次收银获得星星奖励！
+          本次收银获得星星奖励！ / Star reward earned!
         </span>
       </div>
 
@@ -630,7 +633,7 @@
         <div id="feedbackPromptBox">
           <div class="flex items-center justify-center gap-2 sm:gap-3 my-2" id="dashedStarsContainer"></div>
           <div id="selectedRatingLabel" class="min-h-[28px] text-sm sm:text-base font-black text-[#D95B8A] mt-2">
-            请点击上方 1~5 颗虚线星星选择评价
+            请点击上方 1~5 颗虚线星星选择评价 / Tap 1~5 dashed stars to rate
           </div>
           <button type="button" id="btnSubmitFeedback" onclick="submitCustomerFeedback()" disabled class="pixel-btn btn-pink px-6 py-2.5 text-sm sm:text-base mt-3">
             📨 提交评分 / Submit Rating
@@ -639,7 +642,7 @@
 
         <div id="feedbackSubmittedBox" class="hidden py-2 space-y-1">
           <div id="submittedStarsVisual" class="text-2xl">⭐⭐⭐⭐⭐</div>
-          <div id="submittedRatingText" class="text-base font-black text-[#16A34A]">非常满意 · 谢谢您的反馈，希望再次光临。</div>
+          <div id="submittedRatingText" class="text-base font-black text-[#16A34A]">非常满意 · 谢谢您的反馈，希望再次光临。 / Very Satisfied · Thank you for your feedback!</div>
         </div>
       </div>
 
@@ -656,19 +659,19 @@
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">商品数量 / Total Items:</span>
-            <span id="recItemCount" class="font-black">0 件</span>
+            <span id="recItemCount" class="font-black">0 件 / items</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">塑料袋 / Plastic Bags:</span>
-            <span id="recBags" class="font-black">0 个 ($0.00)</span>
+            <span id="recBags" class="font-black">0 个 / bags ($0.00)</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">会员 ID(手机) / Member:</span>
             <span id="recMemberPhone" class="font-black">-</span>
           </div>
           <div class="flex justify-between text-[#0284C7]">
-            <span>本次获得积分(10¢=1分):</span>
-            <span id="recEarnedPoints" class="font-black">+0 分</span>
+            <span>本次获得积分(10¢=1分) / Earned Pts:</span>
+            <span id="recEarnedPoints" class="font-black">+0 分 / pts</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">付款方式 / Method:</span>
@@ -726,7 +729,7 @@
       <div id="memberPhoneStep" class="hidden mt-5 text-left space-y-3">
         <div class="p-3 rounded-xl bg-[#E0F2FE] border-2 border-[#3B2848] text-center">
           <div class="text-base font-black text-[#3B2848]">请问您的手机号码是什么？</div>
-          <div class="text-xs font-extrabold text-[#0284C7]">What is your phone number? (会员 ID)</div>
+          <div class="text-xs font-extrabold text-[#0284C7]">What is your phone number? (会员 ID / Member ID)</div>
         </div>
 
         <input
@@ -734,15 +737,15 @@
           id="modalMemberPhoneInput"
           oninput="validatePhoneInput()"
           class="pixel-input w-full px-4 py-3 text-lg text-center tracking-wider"
-          placeholder="请输入会员手机号码..."
+          placeholder="请输入会员手机号码 / Enter phone number..."
           maxlength="20"
         />
 
         <div id="memberExistingHint" class="text-xs font-bold text-center text-[#7C4DFF] min-h-[18px]"></div>
 
         <div class="grid grid-cols-2 gap-3 pt-1">
-          <button type="button" onclick="chooseIsMember(false)" class="pixel-btn btn-white py-3 text-sm">
-            改选非会员
+          <button type="button" onclick="chooseIsMember(false)" class="pixel-btn btn-white py-3 text-xs sm:text-sm">
+            改选非会员 / Non-Member
           </button>
           <button type="button" id="btnConfirmMemberPhone" onclick="confirmMemberPhone()" disabled class="pixel-btn btn-mint py-3 text-base">
             确认 / Confirm
@@ -758,7 +761,7 @@
       <div class="text-5xl mb-2">🛍️</div>
       <h3 class="text-xl sm:text-2xl font-black text-[#3B2848]">请问您需要塑料袋吗？</h3>
       <p class="text-base font-extrabold text-[#16A34A] mt-1">Do you need plastic bags?</p>
-      <p class="text-xs font-bold text-gray-500 mt-1">每个塑料袋 1 角 ($0.10 each)，不计入积分</p>
+      <p class="text-xs font-bold text-gray-500 mt-1">每个塑料袋 1 角 ($0.10 each)，不计入积分 / Excluded from points</p>
 
       <div id="bagChoiceStep" class="grid grid-cols-2 gap-3 mt-6">
         <button type="button" onclick="chooseNeedBag(false)" class="pixel-btn btn-white py-3.5 text-base">
@@ -794,8 +797,8 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3 pt-1">
-          <button type="button" onclick="chooseNeedBag(false)" class="pixel-btn btn-white py-3 text-sm">
-            改选不需要
+          <button type="button" onclick="chooseNeedBag(false)" class="pixel-btn btn-white py-3 text-xs sm:text-sm">
+            改选不需要 / No Bags
           </button>
           <button type="button" onclick="confirmBagQty()" class="pixel-btn btn-sky py-3 text-base">
             确认 / Confirm
@@ -843,7 +846,6 @@
       }
     };
 
-    /* 手绘风格插画库（按商品真实形状与特点绘制，不千篇一律） */
     const HandDrawnArt = {
       ICONS: {
         apple: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 16 C32 9, 41 6, 44 10 C42 15, 37 16, 32 16Z" fill="#22C55E" stroke="#3B2848" stroke-width="2.4"/><path d="M32 16 L33 10" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><path d="M32 20 C21 17, 12 24, 14 38 C16 50, 25 55, 32 52 C39 55, 48 50, 50 38 C52 24, 43 17, 32 20Z" fill="#FF4D6D" stroke="#3B2848" stroke-width="2.4"/><path d="M21 27 C19 31, 20 35, 23 37" fill="none" stroke="#FFFDF9" stroke-width="2.2" stroke-linecap="round"/></svg>`,
@@ -859,26 +861,22 @@
         potato: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="35" rx="20" ry="14" transform="rotate(-12 32 35)" fill="#D97706" stroke="#3B2848" stroke-width="2.4"/><circle cx="25" cy="32" r="1.5" fill="#78350F"/><circle cx="38" cy="37" r="1.5" fill="#78350F"/><circle cx="32" cy="40" r="1.5" fill="#78350F"/></svg>`,
         leafy_veg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 52 L32 22" stroke="#ECFCCB" stroke-width="5" stroke-linecap="round"/><path d="M32 48 C16 46, 12 28, 22 18 C28 12, 36 12, 42 18 C52 28, 48 46, 32 48Z" fill="#4ADE80" stroke="#3B2848" stroke-width="2.4"/></svg>`,
         cabbage: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="34" r="19" fill="#4ADE80" stroke="#3B2848" stroke-width="2.4"/><path d="M18 28 C24 22, 40 22, 46 28" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/><path d="M20 40 C28 45, 36 45, 44 40" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-
         chicken: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 36 C16 24, 30 18, 42 24 C49 28, 48 40, 38 44 C26 48, 16 44, 16 36Z" fill="#FDBA74" stroke="#3B2848" stroke-width="2.4"/><path d="M44 33 L55 31 L55 38 L45 38" fill="#FEF3C7" stroke="#3B2848" stroke-width="2.2"/></svg>`,
         beef: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M15 32 C15 20, 34 16, 46 24 C53 29, 51 42, 40 45 C28 48, 15 42, 15 32Z" fill="#E11D48" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="38" cy="33" rx="7" ry="5" fill="#FECDD3" stroke="#3B2848" stroke-width="2"/></svg>`,
         pork: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 34 C16 22, 34 18, 47 25 C53 29, 51 41, 41 45 C29 49, 16 43, 16 34Z" fill="#FB7185" stroke="#3B2848" stroke-width="2.4"/><path d="M24 28 C30 25, 38 26, 43 30" fill="none" stroke="#FFE4E6" stroke-width="2.5" stroke-linecap="round"/></svg>`,
         fish: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M44 32 L56 21 L54 32 L56 43 Z" fill="#0284C7" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="28" cy="32" rx="18" ry="12" fill="#38BDF8" stroke="#3B2848" stroke-width="2.4"/><circle cx="18" cy="30" r="2.3" fill="#3B2848"/></svg>`,
         abalone: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M14 34 C14 20, 34 14, 48 22 C54 26, 52 38, 42 44 C30 50, 14 44, 14 34Z" fill="#A78BFA" stroke="#3B2848" stroke-width="2.4"/><circle cx="24" cy="31" r="2" fill="#3B2848"/><circle cx="31" cy="29" r="2" fill="#3B2848"/><circle cx="38" cy="31" r="2" fill="#3B2848"/></svg>`,
         clam: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 38 C12 20, 52 20, 52 38 C52 46, 12 46, 12 38Z" fill="#FDE68A" stroke="#3B2848" stroke-width="2.4"/><path d="M32 24 L22 42 M32 24 L32 43 M32 24 L42 42" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-
         egg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 12 C21 12, 16 28, 16 38 C16 48, 23 53, 32 53 C41 53, 48 48, 48 38 C48 28, 43 12, 32 12Z" fill="#FFFBEB" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="38" r="8" fill="#FACC15"/></svg>`,
         quail_egg: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="33" rx="14" ry="18" fill="#F5F5F4" stroke="#3B2848" stroke-width="2.4"/><circle cx="27" cy="27" r="2.2" fill="#78350F"/><circle cx="37" cy="34" r="2.5" fill="#78350F"/><circle cx="29" cy="40" r="2" fill="#78350F"/></svg>`,
         milk: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M22 18 L28 10 L42 10 L46 18 Z" fill="#BAE6FD" stroke="#3B2848" stroke-width="2.3"/><rect x="20" y="18" width="26" height="34" rx="4" fill="#FFFFFF" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="29" width="26" height="12" fill="#38BDF8"/></svg>`,
         yogurt: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M18 22 L46 22 L42 50 L22 50 Z" fill="#FCE7F3" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="32" cy="22" rx="15" ry="4" fill="#FF85B3" stroke="#3B2848" stroke-width="2.2"/></svg>`,
         cheese: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="12,44 52,44 46,20 12,32" fill="#FACC15" stroke="#3B2848" stroke-width="2.4"/><circle cx="24" cy="37" r="3" fill="#EAB308"/><circle cx="36" cy="34" r="2.5" fill="#EAB308"/><circle cx="41" cy="40" r="2" fill="#EAB308"/></svg>`,
         yakult: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M24 14 L40 14 L44 26 C46 36, 46 46, 42 52 L22 52 C18 46, 18 36, 20 26 Z" fill="#FFFDF9" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="30" width="24" height="10" fill="#FF4D6D"/></svg>`,
-
         roast_chicken: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M14 38 C14 25, 28 18, 42 24 C49 27, 48 40, 38 44 C26 48, 14 45, 14 38Z" fill="#D97706" stroke="#3B2848" stroke-width="2.4"/><path d="M44 33 L56 31 L56 38 L45 38" fill="#FEF3C7" stroke="#3B2848" stroke-width="2.2"/></svg>`,
         roast_duck: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 40 C12 24, 30 16, 46 22 C54 25, 52 40, 40 45 C26 50, 12 46, 12 40Z" fill="#B45309" stroke="#3B2848" stroke-width="2.4"/><path d="M46 24 L56 18 L54 27" fill="#92400E" stroke="#3B2848" stroke-width="2.2"/></svg>`,
         sushi: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="20" width="36" height="24" rx="8" fill="#3B2848"/><rect x="17" y="23" width="30" height="18" rx="6" fill="#FFFFFF"/><circle cx="32" cy="32" r="6" fill="#FB7185"/></svg>`,
         hand_roll: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="16,14 48,14 32,54" fill="#1E293B" stroke="#3B2848" stroke-width="2.4"/><ellipse cx="32" cy="14" rx="16" ry="5" fill="#FEF08A" stroke="#3B2848" stroke-width="2.2"/><circle cx="28" cy="14" r="2.5" fill="#4ADE80"/><circle cx="36" cy="14" r="2.5" fill="#FB7185"/></svg>`,
-
         bear_biscuit: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="22" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="42" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="32" cy="35" r="15" fill="#F59E0B" stroke="#3B2848" stroke-width="2.4"/><circle cx="27" cy="32" r="2" fill="#3B2848"/><circle cx="37" cy="32" r="2" fill="#3B2848"/><ellipse cx="32" cy="38" rx="4" ry="3" fill="#FDE68A"/></svg>`,
         plum: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="35" r="16" fill="#9D174D" stroke="#3B2848" stroke-width="2.4"/><path d="M32 19 L34 12" stroke="#78350F" stroke-width="3" stroke-linecap="round"/><path d="M24 27 C22 31, 23 35, 25 37" fill="none" stroke="#F9A8D4" stroke-width="2" stroke-linecap="round"/></svg>`,
         chocolate: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="14" width="32" height="36" rx="4" fill="#78350F" stroke="#3B2848" stroke-width="2.4"/><path d="M16 26 L48 26 M16 38 L48 38 M32 14 L32 50" stroke="#451A03" stroke-width="2.2"/></svg>`,
@@ -886,7 +884,6 @@
         gummy: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M22 20 C22 14, 42 14, 42 20 L42 28 L46 34 L42 38 L42 50 L34 50 L34 40 L30 40 L30 50 L22 50 L22 38 L18 34 L22 28 Z" fill="#FF85B3" stroke="#3B2848" stroke-width="2.3"/></svg>`,
         lollipop: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="30" y="36" width="4" height="18" rx="2" fill="#F8FAFC" stroke="#3B2848" stroke-width="2"/><circle cx="32" cy="24" r="14" fill="#F472B6" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="24" r="7" fill="#FACC15" stroke="#3B2848" stroke-width="2"/></svg>`,
         marshmallow: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="18" width="32" height="28" rx="8" fill="#FFFDF9" stroke="#3B2848" stroke-width="2.4"/><circle cx="26" cy="29" r="2" fill="#FDA4AF"/><circle cx="38" cy="35" r="2" fill="#FDA4AF"/></svg>`,
-
         soda: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="20" y="14" width="24" height="36" rx="5" fill="#EF4444" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="27" width="24" height="10" fill="#FFFFFF"/><circle cx="32" cy="32" r="2.5" fill="#38BDF8"/></svg>`,
         orange_juice: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="20,18 44,18 40,52 24,52" fill="#FB923C" stroke="#3B2848" stroke-width="2.4"/><rect x="22" y="28" width="20" height="12" fill="#FEF08A"/></svg>`,
         apple_juice: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="20,18 44,18 40,52 24,52" fill="#FACC15" stroke="#3B2848" stroke-width="2.4"/><rect x="22" y="28" width="20" height="12" fill="#DCFCE7"/></svg>`,
@@ -894,10 +891,8 @@
         coffee: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="24" width="28" height="24" rx="5" fill="#92400E" stroke="#3B2848" stroke-width="2.4"/><path d="M44 28 C51 28, 51 42, 44 42" fill="none" stroke="#3B2848" stroke-width="3"/><rect x="12" y="48" width="36" height="4" rx="2" fill="#CBD5E1" stroke="#3B2848" stroke-width="2"/></svg>`,
         tea: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M18 24 L46 24 L42 48 L22 48 Z" fill="#86EFAC" stroke="#3B2848" stroke-width="2.4"/><path d="M32 24 L32 14" stroke="#78350F" stroke-width="2.5"/><rect x="28" y="10" width="8" height="7" fill="#FFFDF9" stroke="#3B2848" stroke-width="2"/></svg>`,
         energy_drink: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="20" y="14" width="24" height="36" rx="5" fill="#1E293B" stroke="#3B2848" stroke-width="2.4"/><polygon points="34,20 26,33 32,33 30,44 38,31 32,31" fill="#FACC15"/></svg>`,
-
         toy_bear: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="22" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="42" cy="20" r="6.5" fill="#D97706" stroke="#3B2848" stroke-width="2.3"/><circle cx="32" cy="36" r="15" fill="#F59E0B" stroke="#3B2848" stroke-width="2.4"/><circle cx="27" cy="33" r="2" fill="#3B2848"/><circle cx="37" cy="33" r="2" fill="#3B2848"/><ellipse cx="32" cy="39" rx="4" ry="3" fill="#FEF3C7"/></svg>`,
         toy_blocks: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="22" width="36" height="28" rx="4" fill="#C084FC" stroke="#3B2848" stroke-width="2.4"/><rect x="20" y="15" width="8" height="7" rx="2" fill="#E9D5FF" stroke="#3B2848" stroke-width="2.2"/><rect x="36" y="15" width="8" height="7" rx="2" fill="#E9D5FF" stroke="#3B2848" stroke-width="2.2"/></svg>`,
-
         cutting_board: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="18" y="14" width="28" height="38" rx="6" fill="#FBBF24" stroke="#3B2848" stroke-width="2.4"/><circle cx="32" cy="21" r="3" fill="#FFFDF9" stroke="#3B2848" stroke-width="2"/></svg>`,
         fork: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M24 12 L24 26 M32 12 L32 26 M40 12 L40 26 M24 26 C24 32, 40 32, 40 26 M32 31 L32 54" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/><path d="M24 12 L24 26 M32 12 L32 26 M40 12 L40 26 M32 31 L32 54" fill="none" stroke="#3B2848" stroke-width="1.4" stroke-linecap="round"/></svg>`,
         butter_knife: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M28 12 C28 10, 36 10, 36 14 L36 34 L28 34 Z" fill="#CBD5E1" stroke="#3B2848" stroke-width="2.3"/><rect x="29" y="34" width="6" height="20" rx="2" fill="#F59E0B" stroke="#3B2848" stroke-width="2.3"/></svg>`,
@@ -1002,7 +997,6 @@
       ],
 
       ITEMS: [
-        // 水果与蔬菜
         { id: 'apple', category: 'fruits_veg', zh: '苹果', en: 'Apple', bg: '#FFE4E6', defaultCents: 150, artKey: 'apple' },
         { id: 'banana', category: 'fruits_veg', zh: '香蕉', en: 'Banana', bg: '#FEF9C3', defaultCents: 120, artKey: 'banana' },
         { id: 'watermelon', category: 'fruits_veg', zh: '西瓜', en: 'Watermelon', bg: '#DCFCE7', defaultCents: 350, artKey: 'watermelon' },
@@ -1018,7 +1012,6 @@
         { id: 'napa_cabbage', category: 'fruits_veg', zh: '白菜', en: 'Napa Cabbage', bg: '#DCFCE7', defaultCents: 130, artKey: 'leafy_veg' },
         { id: 'cabbage', category: 'fruits_veg', zh: '包菜', en: 'Cabbage', bg: '#DCFCE7', defaultCents: 110, artKey: 'cabbage' },
 
-        // 肉类与海鲜
         { id: 'chicken', category: 'meat_seafood', zh: '鸡肉', en: 'Chicken', bg: '#FFEDD5', defaultCents: 380, artKey: 'chicken' },
         { id: 'beef', category: 'meat_seafood', zh: '牛肉', en: 'Beef', bg: '#FFE4E6', defaultCents: 480, artKey: 'beef' },
         { id: 'pork', category: 'meat_seafood', zh: '猪肉', en: 'Pork', bg: '#FCE7F3', defaultCents: 360, artKey: 'pork' },
@@ -1026,7 +1019,6 @@
         { id: 'abalone', category: 'meat_seafood', zh: '鲍鱼', en: 'Abalone', bg: '#F3E8FF', defaultCents: 520, artKey: 'abalone' },
         { id: 'clam', category: 'meat_seafood', zh: '贝壳', en: 'Clam', bg: '#FEF3C7', defaultCents: 290, artKey: 'clam' },
 
-        // 蛋、奶及奶制品
         { id: 'eggs', category: 'eggs_dairy', zh: '鸡蛋', en: 'Eggs', bg: '#FFFBEB', defaultCents: 240, artKey: 'egg' },
         { id: 'quail_eggs', category: 'eggs_dairy', zh: '鹌鹑蛋', en: 'Quail Eggs', bg: '#FEF9C3', defaultCents: 210, artKey: 'quail_egg' },
         { id: 'milk', category: 'eggs_dairy', zh: '牛奶', en: 'Milk', bg: '#E0F2FE', defaultCents: 220, artKey: 'milk' },
@@ -1034,13 +1026,11 @@
         { id: 'cheese', category: 'eggs_dairy', zh: '芝士', en: 'Cheese', bg: '#FEF9C3', defaultCents: 260, artKey: 'cheese' },
         { id: 'yakult', category: 'eggs_dairy', zh: '养乐多', en: 'Yakult', bg: '#FFE4E6', defaultCents: 230, artKey: 'yakult' },
 
-        // 熟食
         { id: 'roast_chicken', category: 'cooked_food', zh: '烤鸡', en: 'Roast Chicken', bg: '#FFEDD5', defaultCents: 550, artKey: 'roast_chicken' },
         { id: 'roast_duck', category: 'cooked_food', zh: '烤鸭', en: 'Roast Duck', bg: '#FEF3C7', defaultCents: 580, artKey: 'roast_duck' },
         { id: 'sushi', category: 'cooked_food', zh: '寿司', en: 'Sushi', bg: '#E0F2FE', defaultCents: 320, artKey: 'sushi' },
         { id: 'hand_roll', category: 'cooked_food', zh: '手卷', en: 'Hand Roll', bg: '#DCFCE7', defaultCents: 280, artKey: 'hand_roll' },
 
-        // 零食
         { id: 'bear_biscuits', category: 'snacks', zh: '小熊饼干', en: 'Teddy Biscuits', bg: '#FEF9C3', defaultCents: 180, artKey: 'bear_biscuit' },
         { id: 'plum', category: 'snacks', zh: '话梅', en: 'Preserved Plum', bg: '#FCE7F3', defaultCents: 140, artKey: 'plum' },
         { id: 'chocolate', category: 'snacks', zh: '巧克力', en: 'Chocolate', bg: '#FFEDD5', defaultCents: 220, artKey: 'chocolate' },
@@ -1049,7 +1039,6 @@
         { id: 'lollipop', category: 'snacks', zh: '棒棒糖', en: 'Lollipop', bg: '#FCE7F3', defaultCents: 80, artKey: 'lollipop' },
         { id: 'marshmallow', category: 'snacks', zh: '棉花糖', en: 'Marshmallow', bg: '#FFFDF9', defaultCents: 170, artKey: 'marshmallow' },
 
-        // 饮料
         { id: 'soda', category: 'drinks', zh: '碳酸饮料', en: 'Soda', bg: '#FFE4E6', defaultCents: 160, artKey: 'soda' },
         { id: 'orange_juice', category: 'drinks', zh: '橙汁', en: 'Orange Juice', bg: '#FFEDD5', defaultCents: 180, artKey: 'orange_juice' },
         { id: 'apple_juice', category: 'drinks', zh: '苹果汁', en: 'Apple Juice', bg: '#FEF9C3', defaultCents: 180, artKey: 'apple_juice' },
@@ -1058,11 +1047,9 @@
         { id: 'tea', category: 'drinks', zh: '茶', en: 'Tea', bg: '#DCFCE7', defaultCents: 170, artKey: 'tea' },
         { id: 'energy_drink', category: 'drinks', zh: '能量饮料', en: 'Energy Drink', bg: '#EFE6FF', defaultCents: 250, artKey: 'energy_drink' },
 
-        // 玩具
         { id: 'teddy_bear', category: 'toys', zh: '小熊玩偶', en: 'Teddy Bear', bg: '#FEF3C7', defaultCents: 490, artKey: 'toy_bear' },
         { id: 'building_blocks', category: 'toys', zh: '彩虹积木', en: 'Blocks', bg: '#F3E8FF', defaultCents: 380, artKey: 'toy_blocks' },
 
-        // 餐具
         { id: 'cutting_board', category: 'tableware', zh: '菜板', en: 'Cutting Board', bg: '#FEF3C7', defaultCents: 240, artKey: 'cutting_board' },
         { id: 'fork', category: 'tableware', zh: '叉子', en: 'Fork', bg: '#F1F5F9', defaultCents: 80, artKey: 'fork' },
         { id: 'butter_knife', category: 'tableware', zh: '黄油刀', en: 'Butter Knife', bg: '#F1F5F9', defaultCents: 90, artKey: 'butter_knife' },
@@ -1405,6 +1392,7 @@
       }
     };
 
+    /* 语音引擎：始终中英双语播报或与页面当前语言模式保持一致并含双语/翻译对应 */
     const SpeechManager = {
       lang: StorageManager.get(StorageManager.KEYS.LANG, 'zh'),
       timer: null,
@@ -1426,7 +1414,19 @@
         }
         return list[0];
       },
+formatForSpeech(text, langCode) {
+  let out = String(text || '');
+  const code = String(langCode || '').toLowerCase();
+  if (code.startsWith('zh')) {
+    out = out.replace(/小店长/g, '小店掌');
+  }
+  if (code.startsWith('en')) {
+    out = out.replace(/\byiyi\b/gi, 'yi yi');
+  }
+  return out;
+},
       makeUtterance(text, langCode) {
+	const spokenText = this.formatForSpeech(text, langCode);
         const u = new SpeechSynthesisUtterance(text);
         u.lang = langCode;
         u.pitch = 1.12;
@@ -1440,25 +1440,37 @@
         if (this.timer) { clearTimeout(this.timer); this.timer = null; }
         if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       },
-      speakSingle(text, langCode = null) {
+      speakSingle(text, langCode = 'zh-CN') {
         if (!text || !('speechSynthesis' in window)) return;
         this.stop();
-        try { window.speechSynthesis.speak(this.makeUtterance(text, langCode || (this.lang === 'en' ? 'en-US' : 'zh-CN'))); } catch (e) {}
+        try { window.speechSynthesis.speak(this.makeUtterance(text, langCode)); } catch (e) {}
       },
-      speakByMode(zhText, enText) {
-        if (this.lang === 'en') this.speakSingle(enText, 'en-US');
-        else this.speakSingle(zhText, 'zh-CN');
-      },
+      /* 中英双语顺序播报（与页面中英双语显示一致） */
       speakBilingual(zhText, enText) {
         if (!('speechSynthesis' in window)) return;
         this.stop();
+        const zh = String(zhText || '').trim();
+        const en = String(enText || '').trim();
+        if (!zh && !en) return;
+
         try {
-          const uZh = this.makeUtterance(zhText, 'zh-CN');
-          const uEn = this.makeUtterance(enText, 'en-US');
-          uZh.onend = () => {
-            this.timer = setTimeout(() => { try { window.speechSynthesis.speak(uEn); } catch (e) {} }, 220);
-          };
-          window.speechSynthesis.speak(uZh);
+          if (this.lang === 'en' && en) {
+            const uEn = this.makeUtterance(en, 'en-US');
+            if (zh) {
+              uEn.onend = () => {
+                this.timer = setTimeout(() => { try { window.speechSynthesis.speak(this.makeUtterance(zh, 'zh-CN')); } catch (e) {} }, 220);
+              };
+            }
+            window.speechSynthesis.speak(uEn);
+          } else {
+            const uZh = this.makeUtterance(zh || en, zh ? 'zh-CN' : 'en-US');
+            if (en) {
+              uZh.onend = () => {
+                this.timer = setTimeout(() => { try { window.speechSynthesis.speak(this.makeUtterance(en, 'en-US')); } catch (e) {} }, 220);
+              };
+            }
+            window.speechSynthesis.speak(uZh);
+          }
         } catch (e) {}
       },
       toggleLang() {
@@ -1467,11 +1479,11 @@
         StorageManager.set(StorageManager.KEYS.LANG, this.lang);
         updateLangButtonUI();
         if (this.lang === 'zh') {
-          showToast('🇨🇳 已切换为中文界面');
-          this.speakSingle('您选择了中文界面', 'zh-CN');
+          showToast('🇨🇳 已切换为中文优先双语模式 / Switched to Chinese-first bilingual mode');
+          this.speakBilingual('您选择了中文界面', 'You have chosen Chinese interface');
         } else {
-          showToast('🇬🇧 Switched to English interface');
-          this.speakSingle('You have chosen English interface', 'en-US');
+          showToast('🇬🇧 已切换为英文优先双语模式 / Switched to English-first bilingual mode');
+          this.speakBilingual('您选择了英文界面', 'You have chosen English interface');
         }
       }
     };
@@ -1591,7 +1603,7 @@
     function updateLangButtonUI() {
       const lbl = document.getElementById('langBtnLabel');
       const ico = document.getElementById('langBtnIcon');
-      if (lbl) lbl.textContent = SpeechManager.lang === 'zh' ? '中 / EN (中文)' : '中 / EN (English)';
+      if (lbl) lbl.textContent = SpeechManager.lang === 'zh' ? '中/EN (中文优先)' : 'EN/中 (English First)';
       if (ico) ico.textContent = SpeechManager.lang === 'zh' ? '🇨🇳' : '🇬🇧';
     }
 
@@ -1610,18 +1622,18 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EFE6FF] text-[#7C4DFF] border border-[#3B2848]">Cashier / 收银员</span>
                 <span class="font-extrabold text-sm sm:text-base text-[#3B2848]">${currentStaff.name}</span>
-                ${hasCloud ? '<span title="已连接 Google Sheet 云端同步" class="text-xs">☁️</span>' : ''}
+                ${hasCloud ? '<span title="已连接 Google Sheet 云端同步 / Connected to Google Sheet" class="text-xs">☁️</span>' : ''}
               </div>
               <div class="flex items-center gap-3 text-xs font-bold mt-0.5 text-[#6B4C7A]">
-                <span class="text-[#CA8A04]">⭐ <span>${rewards.stars}</span> 颗星</span>
-                <span class="text-[#0284C7]">🧾 <span>${rewards.orders}</span> 单</span>
+                <span class="text-[#CA8A04]">⭐ <span>${rewards.stars}</span> 颗星 / stars</span>
+                <span class="text-[#0284C7]">🧾 <span>${rewards.orders}</span> 单 / orders</span>
               </div>
             </div>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="SpeechManager.toggleLang()" class="pixel-btn btn-yellow px-3 py-1.5 text-xs sm:text-sm font-black">
               <span id="langBtnIcon">🇨🇳</span>
-              <span id="langBtnLabel">中 / EN (中文)</span>
+              <span id="langBtnLabel">中/EN (中文优先)</span>
             </button>
             <button type="button" onclick="logoutStaff()" class="pixel-btn btn-white px-2.5 py-1.5 text-xs sm:text-sm text-[#D95B8A]">
               🚪 <span class="hidden sm:inline">交班 / Exit</span>
@@ -1700,7 +1712,7 @@
       `;
       const catBtns = ProductCatalog.categories.map(c => `
         <button type="button" data-cat="${c.id}" onclick="selectCategory('${c.id}')" class="cat-tab pixel-btn ${currentCategory === c.id ? 'btn-yellow' : 'btn-white'} px-3 py-1.5 text-xs sm:text-sm">
-          ${c.icon} ${c.zh}
+          ${c.icon} ${c.zh} / ${c.en}
         </button>
       `).join('');
       wrap.innerHTML = allBtn + catBtns;
@@ -1712,7 +1724,7 @@
       if (catId === 'all') SpeechManager.speakBilingual('全部商品', 'All items');
       else {
         const c = ProductCatalog.categories.find(x => x.id === catId);
-        if (c) SpeechManager.speakBilingual(c.zh, c.en);
+        if (c) SpeechManager.speakBilingual(c.zh, c.en || c.zh);
       }
       renderCategoryTabs();
       renderProducts();
@@ -1736,7 +1748,7 @@
       const summary = CartEngine.getSummary();
       const listEl = document.getElementById('liveCartList');
       const clearBtn = document.getElementById('btnClearCart');
-      document.getElementById('liveCartCount').textContent = `${summary.totalCount} 件`;
+      document.getElementById('liveCartCount').textContent = `${summary.totalCount} 件 / items`;
       document.getElementById('liveCartTotal').textContent = CartEngine.formatCents(summary.goodsSubtotalCents);
 
       if (summary.list.length === 0) {
@@ -1762,10 +1774,10 @@
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="adjustCartItem('${item.id}', -1)" class="pixel-btn btn-white w-7 h-7 text-sm font-black">-</button>
+            <button type="button" onclick="adjustCartItem('${item.id}', -1)" class="pixel-btn btn-white w-7 h-7 text-sm font-black" title="减少 / Minus">-</button>
             <span class="w-6 text-center text-xs font-black">${item.qty}</span>
-            <button type="button" onclick="adjustCartItem('${item.id}', 1)" class="pixel-btn btn-mint w-7 h-7 text-sm font-black">+</button>
-            <button type="button" onclick="removeCartItem('${item.id}')" class="pixel-btn btn-pink w-7 h-7 text-xs ml-0.5">✕</button>
+            <button type="button" onclick="adjustCartItem('${item.id}', 1)" class="pixel-btn btn-mint w-7 h-7 text-sm font-black" title="增加 / Plus">+</button>
+            <button type="button" onclick="removeCartItem('${item.id}')" class="pixel-btn btn-pink w-7 h-7 text-xs ml-0.5" title="移除 / Remove">✕</button>
           </div>
         </div>
       `).join('');
@@ -1804,12 +1816,12 @@
               <div class="text-center mt-2">
                 <div class="text-base font-black text-[#3B2848] leading-tight">${item.zh}</div>
                 <div class="text-xs font-extrabold text-[#7C4DFF]">${item.en}</div>
-                <div class="text-[11px] font-bold mt-0.5 ${outOfStock ? 'text-[#E11D48]' : 'text-gray-500'}">${outOfStock ? '缺货 / Sold Out' : `库存: ${stockQty}`}</div>
+                <div class="text-[11px] font-bold mt-0.5 ${outOfStock ? 'text-[#E11D48]' : 'text-gray-500'}">${outOfStock ? '缺货 / Sold Out' : `库存 / Stock: ${stockQty}`}</div>
               </div>
             </div>
             <div class="mt-2.5 pt-2 border-t-2 border-dashed border-gray-200 flex items-center justify-between gap-1">
               <span class="text-sm font-black text-[#16A34A]">${CartEngine.formatCents(priceCents)}</span>
-              <span class="pixel-btn ${outOfStock ? 'btn-white' : 'btn-sky'} px-2.5 py-0.5 text-xs">${outOfStock ? '无货' : '+1 扫描'}</span>
+              <span class="pixel-btn ${outOfStock ? 'btn-white' : 'btn-sky'} px-2 py-0.5 text-[11px]">${outOfStock ? '无货 / Out' : '+1 扫描 / Scan'}</span>
             </div>
           </div>
         `;
@@ -1821,8 +1833,16 @@
       if (!p) return;
       SpeechManager.speakBilingual(p.zh, p.en);
       const stockQty = ProductCatalog.getStock(productId);
-      if (stockQty <= 0) { SoundFX.playError(); showToast(`📦 ${p.zh} 暂时缺货！`); return; }
-      if (!CartEngine.addOne(productId)) { SoundFX.playError(); showToast(`⚠️ 已达到最大库存 (${stockQty} 件)！`); return; }
+      if (stockQty <= 0) {
+        SoundFX.playError();
+        showToast(`📦 ${p.zh} / ${p.en} 暂时缺货 / Out of stock!`);
+        return;
+      }
+      if (!CartEngine.addOne(productId)) {
+        SoundFX.playError();
+        showToast(`⚠️ 已达到最大库存 (${stockQty} 件 / items) / Max stock reached!`);
+        return;
+      }
       SoundFX.playAdd();
       renderProducts();
     }
@@ -1832,7 +1852,11 @@
       const next = cur + delta;
       if (next <= 0) { removeCartItem(productId); return; }
       const maxStock = ProductCatalog.getStock(productId);
-      if (next > maxStock) { SoundFX.playError(); showToast(`⚠️ 超过库存上限 (${maxStock} 件)！`); return; }
+      if (next > maxStock) {
+        SoundFX.playError();
+        showToast(`⚠️ 超过库存上限 (${maxStock} 件 / items) / Exceeds stock!`);
+        return;
+      }
       SoundFX.playBeep();
       CartEngine.setItemQty(productId, next);
       renderProducts();
@@ -1842,7 +1866,7 @@
 
     function clearAllCart() {
       SoundFX.playError();
-      SpeechManager.speakByMode('已清空购物车', 'Cart cleared');
+      SpeechManager.speakBilingual('已清空购物车', 'Cart cleared');
       CartEngine.resetForNextCustomer();
       renderProducts();
     }
@@ -1850,8 +1874,8 @@
     function goToServiceView() {
       if (CartEngine.getTotalCount() === 0) {
         SoundFX.playError();
-        showToast('🛒 购物车还是空的哦，先扫描商品吧！');
-        SpeechManager.speakByMode('购物车还是空的哦，请先扫描商品', 'Your cart is empty');
+        showToast('🛒 购物车还是空的哦，先扫描商品吧！/ Cart is empty, scan items first!');
+        SpeechManager.speakBilingual('购物车还是空的哦，请先扫描商品', 'Your cart is empty, please scan items first');
         return;
       }
       SoundFX.playBeep();
@@ -1865,16 +1889,16 @@
       if (CartEngine.meta.isMember && CartEngine.meta.memberPhone) {
         const rec = PointsEngine.getMember(CartEngine.meta.memberPhone);
         const pts = rec ? rec.points : 0;
-        mEl.innerHTML = `<span class="text-[#0284C7]">✅ 会员 ID：</span><span class="font-black text-[#7C4DFF]">${CartEngine.meta.memberPhone}</span> <span class="text-xs text-gray-500">(现有 ${pts} 积分)</span>`;
+        mEl.innerHTML = `<span class="text-[#0284C7]">✅ 会员 ID / Member ID：</span><span class="font-black text-[#7C4DFF]">${CartEngine.meta.memberPhone}</span> <span class="text-xs text-gray-500">(现有 ${pts} 积分 / ${pts} pts)</span>`;
       } else {
-        mEl.innerHTML = `<span class="text-gray-600">👤 非会员 / 普通顾客</span>`;
+        mEl.innerHTML = `<span class="text-gray-600">👤 非会员 / Non-Member Guest</span>`;
       }
 
       const bEl = document.getElementById('bagStatusDisplay');
       if (s.bagCount > 0) {
-        bEl.innerHTML = `<span class="text-[#16A34A]">🛍️ 需要 ${s.bagCount} 个塑料袋</span> · 费用：<span class="font-black text-[#D95B8A]">${CartEngine.formatCents(s.bagCents)}</span>`;
+        bEl.innerHTML = `<span class="text-[#16A34A]">🛍️ 需要 ${s.bagCount} 个塑料袋 / ${s.bagCount} bags</span> · 费用 / Fee：<span class="font-black text-[#D95B8A]">${CartEngine.formatCents(s.bagCents)}</span>`;
       } else {
-        bEl.innerHTML = `<span class="text-gray-600">🌱 不需要塑料袋 ($0.00)</span>`;
+        bEl.innerHTML = `<span class="text-gray-600">🌱 不需要塑料袋 / No Plastic Bags ($0.00)</span>`;
       }
 
       document.querySelectorAll('.disc-card').forEach(btn => {
@@ -1889,7 +1913,7 @@
       document.getElementById('sumBagFee').textContent = `+${CartEngine.formatCents(s.bagCents)}`;
       document.getElementById('sumDiscRate').textContent = `${s.discountRate}% OFF`;
       document.getElementById('sumDiscAmount').textContent = `-${CartEngine.formatCents(s.discountCents)}`;
-      document.getElementById('sumEstimatedPoints').textContent = `+${s.earnedPoints} 积分`;
+      document.getElementById('sumEstimatedPoints').textContent = `+${s.earnedPoints} 积分 / pts`;
       document.getElementById('sumFinalTotal').textContent = CartEngine.formatCents(s.finalCents);
     }
 
@@ -1900,7 +1924,7 @@
       document.getElementById('modalMemberPhoneInput').value = CartEngine.meta.memberPhone || '';
       validatePhoneInput();
       document.getElementById('memberModal').classList.remove('hidden');
-      SpeechManager.speakByMode('请问您是会员吗？', 'Are you a member?');
+      SpeechManager.speakBilingual('请问您是会员吗？', 'Are you a member?');
     }
 
     function chooseIsMember(isMem) {
@@ -1916,7 +1940,7 @@
         document.getElementById('memberChoiceStep').classList.add('hidden');
         document.getElementById('memberPhoneStep').classList.remove('hidden');
         validatePhoneInput();
-        SpeechManager.speakByMode('请问您的手机号码是什么？', 'What is your phone number?');
+        SpeechManager.speakBilingual('请问您的手机号码是什么？', 'What is your phone number?');
         setTimeout(() => document.getElementById('modalMemberPhoneInput').focus(), 60);
       }
     }
@@ -1927,7 +1951,9 @@
       const hint = document.getElementById('memberExistingHint');
       if (phone) {
         const rec = PointsEngine.getMember(phone);
-        hint.textContent = rec ? `找到会员档案：当前积分 ${rec.points} 分，累计消费 ${CartEngine.formatCents(rec.totalSpendCents)}` : '新会员号码，结账后将自动建档并累计积分';
+        hint.textContent = rec
+          ? `找到会员档案：当前 ${rec.points} 积分，累计 ${CartEngine.formatCents(rec.totalSpendCents)} / Member found: ${rec.points} pts`
+          : '新会员号码，结账后将自动建档并累计积分 / New member ID; points added at checkout';
       } else {
         hint.textContent = '';
       }
@@ -1935,7 +1961,11 @@
 
     function confirmMemberPhone() {
       const phone = document.getElementById('modalMemberPhoneInput').value.trim();
-      if (!phone) { SoundFX.playError(); showToast('⚠️ 请输入会员手机号码！'); return; }
+      if (!phone) {
+        SoundFX.playError();
+        showToast('⚠️ 请输入会员手机号码！/ Please enter member phone number!');
+        return;
+      }
       SoundFX.playAdd();
       CartEngine.meta.isMember = true;
       CartEngine.meta.memberPhone = phone;
@@ -1952,7 +1982,7 @@
       document.getElementById('modalBagQtyInput').value = CartEngine.meta.bagCount > 0 ? CartEngine.meta.bagCount : 1;
       updateBagModalPreview();
       document.getElementById('bagModal').classList.remove('hidden');
-      SpeechManager.speakByMode('请问您需要塑料袋吗？', 'Do you need plastic bags?');
+      SpeechManager.speakBilingual('请问您需要塑料袋吗？', 'Do you need plastic bags?');
     }
 
     function chooseNeedBag(need) {
@@ -1966,7 +1996,7 @@
         document.getElementById('bagChoiceStep').classList.add('hidden');
         document.getElementById('bagQtyStep').classList.remove('hidden');
         updateBagModalPreview();
-        SpeechManager.speakByMode('请问您需要多少个塑料袋？', 'How many plastic bags do you need?');
+        SpeechManager.speakBilingual('请问您需要多少个塑料袋？', 'How many plastic bags do you need?');
         setTimeout(() => document.getElementById('modalBagQtyInput').focus(), 60);
       }
     }
@@ -1985,7 +2015,11 @@
 
     function confirmBagQty() {
       const qty = parseInt(document.getElementById('modalBagQtyInput').value, 10);
-      if (isNaN(qty) || qty < 1) { SoundFX.playError(); showToast('⚠️ 请输入至少 1 个塑料袋！'); return; }
+      if (isNaN(qty) || qty < 1) {
+        SoundFX.playError();
+        showToast('⚠️ 请输入至少 1 个塑料袋！/ Please enter at least 1 bag!');
+        return;
+      }
       SoundFX.playAdd();
       CartEngine.meta.bagCount = qty;
       CartEngine.save();
@@ -1999,16 +2033,20 @@
       CartEngine.save();
       renderServiceSummary();
       const map = {
-        0: { zh: '本次购物按原价计算', en: 'Original price, no discount' },
-        10: { zh: '本次购物享有9折优惠', en: 'You get a 10 percent discount' },
-        20: { zh: '本次购物享有8折优惠', en: 'You get a 20 percent discount' },
-        30: { zh: '本次购物享有7折优惠', en: 'You get a 30 percent discount' }
+        0: { zh: '本次购物按原价计算', en: 'Original price, zero percent off' },
+        10: { zh: '本次购物享有九折优惠', en: 'Ten percent discount applied' },
+        20: { zh: '本次购物享有八折优惠', en: 'Twenty percent discount applied' },
+        30: { zh: '本次购物享有七折优惠', en: 'Thirty percent discount applied' }
       };
-      if (map[rate]) SpeechManager.speakByMode(map[rate].zh, map[rate].en);
+      if (map[rate]) SpeechManager.speakBilingual(map[rate].zh, map[rate].en);
     }
 
     function proceedToPaymentView() {
-      if (CartEngine.getTotalCount() === 0) { SoundFX.playError(); showToast('🛒 购物车为空，请先扫描商品！'); return; }
+      if (CartEngine.getTotalCount() === 0) {
+        SoundFX.playError();
+        showToast('🛒 购物车为空，请先扫描商品！/ Cart is empty, scan items first!');
+        return;
+      }
       SoundFX.playBeep();
       switchView('payment');
     }
@@ -2016,7 +2054,7 @@
     function initPaymentView() {
       const s = CartEngine.getSummary();
       dueCents = s.finalCents;
-      document.getElementById('payStaffName').textContent = currentStaff ? currentStaff.name : '收银员';
+      document.getElementById('payStaffName').textContent = currentStaff ? currentStaff.name : '收银员 / Cashier';
       document.getElementById('paySubtotal').textContent = CartEngine.formatCents(s.subtotalCents);
       document.getElementById('payDiscount').textContent = `-${CartEngine.formatCents(s.discountCents)}`;
       document.getElementById('payTotal').textContent = CartEngine.formatCents(s.finalCents);
@@ -2042,7 +2080,7 @@
       const s = CartEngine.getSummary();
       const zh = `本次购物总金额${formatMoneyZh(s.subtotalCents)}，折扣优惠${formatMoneyZh(s.discountCents)}，应付${formatMoneyZh(s.finalCents)}。请问您要使用信用卡还是现金付款？`;
       const en = `Total is ${formatMoneyEn(s.subtotalCents)}, discount is ${formatMoneyEn(s.discountCents)}, final due is ${formatMoneyEn(s.finalCents)}. Credit card or cash?`;
-      SpeechManager.speakByMode(zh, en);
+      SpeechManager.speakBilingual(zh, en);
     }
 
     function selectPaymentMethod(method) {
@@ -2053,12 +2091,12 @@
       if (method === 'card') {
         cashPanel.classList.add('hidden');
         cardPanel.classList.remove('hidden');
-        SpeechManager.speakByMode('信用卡付款，正在刷卡', 'Credit card payment, processing');
+        SpeechManager.speakBilingual('信用卡付款，正在刷卡', 'Credit card payment, processing');
         startCardSimulation();
       } else {
         cardPanel.classList.add('hidden');
         cashPanel.classList.remove('hidden');
-        SpeechManager.speakByMode('现金付款，请输入收到的现金金额', 'Cash payment, please enter cash received');
+        SpeechManager.speakBilingual('现金付款，请输入收到的现金金额', 'Cash payment, please enter cash received');
         setTimeout(() => document.getElementById('cashPaidInput').focus(), 60);
       }
     }
@@ -2067,8 +2105,8 @@
       const title = document.getElementById('cardStatusTitle');
       const sub = document.getElementById('cardStatusSub');
       const bar = document.getElementById('cardProgressBar');
-      title.textContent = 'Processing Payment...';
-      sub.textContent = '正在处理信用卡付款，请稍候...';
+      title.textContent = 'Processing Payment... / 正在刷卡';
+      sub.textContent = '正在处理信用卡付款，请稍候... / Processing credit card payment...';
       bar.style.width = '15%';
       let p = 15;
       cardTimer = setInterval(() => {
@@ -2077,8 +2115,8 @@
         if (p >= 100) {
           clearInterval(cardTimer); cardTimer = null;
           SoundFX.playSuccess();
-          title.textContent = 'Payment Successful!';
-          sub.textContent = '付款成功！正在准备打分与小票...';
+          title.textContent = 'Payment Successful! / 付款成功';
+          sub.textContent = '付款成功！正在准备打分与小票... / Paid! Preparing rating & receipt...';
           setTimeout(() => finalizeOrder({ method: 'Credit Card / 信用卡', isCash: false, paidCents: dueCents, changeCents: 0 }), 650);
         }
       }, 260);
@@ -2088,19 +2126,25 @@
       SoundFX.playBeep();
       const input = document.getElementById('cashPaidInput');
       let str = input.value.toString();
-      if (key === 'C') { input.value = ''; SpeechManager.speakByMode('清除', 'Clear'); }
-      else if (key === '.') { if (!str.includes('.')) input.value = str === '' ? '0.' : str + '.'; }
-      else {
+      if (key === 'C') {
+        input.value = '';
+        SpeechManager.speakBilingual('清除', 'Clear');
+      } else if (key === '.') {
+        if (!str.includes('.')) {
+          input.value = str === '' ? '0.' : str + '.';
+          SpeechManager.speakBilingual('点', 'Point');
+        }
+      } else {
         if (str.includes('.') && str.split('.')[1].length >= 2 || str.length >= 7) return;
         input.value = str + key;
-        SpeechManager.speakByMode(key, key);
+        SpeechManager.speakBilingual(key, key);
       }
       calculateChange();
     }
 
     function addQuickCash(dollars) {
       SoundFX.playAdd();
-      SpeechManager.speakByMode(`${dollars}元`, `${dollars} dollars`);
+      SpeechManager.speakBilingual(`加${dollars}元`, `Plus ${dollars} dollars`);
       const input = document.getElementById('cashPaidInput');
       input.value = ((parseFloat(input.value) || 0) + dollars).toFixed(2);
       calculateChange();
@@ -2108,7 +2152,7 @@
 
     function setExactCash() {
       SoundFX.playAdd();
-      SpeechManager.speakByMode(`刚好${formatMoneyZh(dueCents)}`, `Exact ${formatMoneyEn(dueCents)}`);
+      SpeechManager.speakBilingual(`刚好${formatMoneyZh(dueCents)}`, `Exact ${formatMoneyEn(dueCents)}`);
       document.getElementById('cashPaidInput').value = (dueCents / 100).toFixed(2);
       calculateChange();
     }
@@ -2135,7 +2179,7 @@
         disp.className = 'text-2xl sm:text-3xl font-black text-[#16A34A]';
         disp.textContent = CartEngine.formatCents(changeCents);
         msg.className = 'text-xs font-extrabold text-[#16A34A] mt-0.5';
-        msg.textContent = changeCents === 0 ? '刚好付清 / Exact Amount!' : '金额充足，可以找零！';
+        msg.textContent = changeCents === 0 ? '刚好付清 / Exact Amount!' : '金额充足，可以找零！/ Ready for change!';
         btn.disabled = false;
       }
     }
@@ -2143,7 +2187,11 @@
     function confirmCashPayment() {
       const raw = parseFloat(document.getElementById('cashPaidInput').value);
       const paidCents = isNaN(raw) ? 0 : Math.round(raw * 100);
-      if (paidCents < dueCents) { SoundFX.playError(); showToast('⚠️ Insufficient Payment / 实付金额不足！'); return; }
+      if (paidCents < dueCents) {
+        SoundFX.playError();
+        showToast('⚠️ Insufficient Payment / 实付金额不足！');
+        return;
+      }
       SoundFX.playSuccess();
       finalizeOrder({ method: 'Cash / 现金付款', isCash: true, paidCents, changeCents: paidCents - dueCents });
     }
@@ -2203,7 +2251,7 @@
       for (let i = 1; i <= 5; i++) {
         const active = i <= selectedStarScore;
         html += `
-          <button type="button" onclick="pickStarScore(${i})" aria-label="${i}星" class="dash-star-btn ${active ? 'selected' : ''}">
+          <button type="button" onclick="pickStarScore(${i})" aria-label="${i}星 / ${i} stars" class="dash-star-btn ${active ? 'selected' : ''}">
             <svg viewBox="0 0 24 24" class="w-8 h-8" fill="${active ? '#FACC15' : 'none'}" stroke="${active ? '#3B2848' : '#9CA3AF'}" stroke-width="2.2" stroke-dasharray="${active ? 'none' : '3 2'}" stroke-linejoin="round">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
             </svg>
@@ -2216,10 +2264,10 @@
       const submitBtn = document.getElementById('btnSubmitFeedback');
       if (selectedStarScore >= 1 && RATING_MAP[selectedStarScore]) {
         const info = RATING_MAP[selectedStarScore];
-        labelEl.textContent = `${selectedStarScore} 星：${info.zh} / ${info.en}`;
+        labelEl.textContent = `${selectedStarScore} 星 / ${selectedStarScore} ★：${info.zh} / ${info.en}`;
         submitBtn.disabled = false;
       } else {
-        labelEl.textContent = '请点击上方 1~5 颗虚线星星选择评价';
+        labelEl.textContent = '请点击上方 1~5 颗虚线星星选择评价 / Tap 1~5 dashed stars to rate';
         submitBtn.disabled = true;
       }
     }
@@ -2229,13 +2277,13 @@
       selectedStarScore = score;
       renderDashedStars();
       const info = RATING_MAP[score];
-      if (info) SpeechManager.speakByMode(`${score}星，${info.zh}`, `${score} stars, ${info.en}`);
+      if (info) SpeechManager.speakBilingual(`${score}星，${info.zh}`, `${score} stars, ${info.en}`);
     }
 
     async function submitCustomerFeedback() {
       if (selectedStarScore < 1 || selectedStarScore > 5) {
         SoundFX.playError();
-        showToast('⚠️ 请先点选 1~5 颗星星！');
+        showToast('⚠️ 请先点选 1~5 颗星星！/ Please tap 1~5 stars first!');
         return;
       }
       SoundFX.playSuccess();
@@ -2256,8 +2304,8 @@
       document.getElementById('feedbackPromptBox').classList.add('hidden');
       document.getElementById('feedbackSubmittedBox').classList.remove('hidden');
       document.getElementById('submittedStarsVisual').textContent = info.stars;
-      document.getElementById('submittedRatingText').textContent = `${selectedStarScore}星（${info.zh}）· 谢谢您的反馈，希望再次光临。`;
-      SpeechManager.speakSingle('谢谢您的反馈，希望再次光临。', 'zh-CN');
+      document.getElementById('submittedRatingText').textContent = `${selectedStarScore}星（${info.zh}）· 谢谢您的反馈，希望再次光临。 / ${selectedStarScore} stars (${info.en}) · Thank you for your feedback, hope to see you again!`;
+      SpeechManager.speakBilingual('谢谢您的反馈，希望再次光临。', 'Thank you for your feedback, hope to see you again.');
     }
 
     function setupSuccessAndFeedbackView(receipt) {
@@ -2268,9 +2316,9 @@
 
       document.getElementById('recStaffName').textContent = receipt.staffName || currentStaff.name;
       document.getElementById('recItemCount').textContent = `${receipt.totalCount} 件 / items`;
-      document.getElementById('recBags').textContent = `${receipt.bagCount} 个 (${CartEngine.formatCents(receipt.bagCents)})`;
+      document.getElementById('recBags').textContent = `${receipt.bagCount} 个 / bags (${CartEngine.formatCents(receipt.bagCents)})`;
       document.getElementById('recMemberPhone').textContent = receipt.memberPhone || '非会员 / Guest';
-      document.getElementById('recEarnedPoints').textContent = `+${receipt.earnedPoints || 0} 分`;
+      document.getElementById('recEarnedPoints').textContent = `+${receipt.earnedPoints || 0} 分 / pts`;
       document.getElementById('recPayMethod').textContent = receipt.method;
       document.getElementById('recSubtotal').textContent = CartEngine.formatCents(receipt.subtotalCents);
       document.getElementById('recDiscount').textContent = `-${CartEngine.formatCents(receipt.discountCents)} (${receipt.discountRate}% OFF)`;
@@ -2279,10 +2327,13 @@
       document.getElementById('recChange').textContent = CartEngine.formatCents(receipt.changeCents);
 
       document.getElementById('rewardEarnedText').textContent = receipt.isCash
-        ? `完成现金找零挑战！获得 +${receipt.earnedStars} 颗星星${receipt.earnedPoints > 0 ? ` 与 +${receipt.earnedPoints} 会员积分` : ''}！`
-        : `收银完成！获得 +${receipt.earnedStars} 颗星星${receipt.earnedPoints > 0 ? ` 与 +${receipt.earnedPoints} 会员积分` : ''}！`;
+        ? `完成现金找零挑战！获得 +${receipt.earnedStars} 颗星星${receipt.earnedPoints > 0 ? ` 与 +${receipt.earnedPoints} 会员积分` : ''}！ / Cash change challenge done! +${receipt.earnedStars} stars${receipt.earnedPoints > 0 ? ` & +${receipt.earnedPoints} pts` : ''}!`
+        : `收银完成！获得 +${receipt.earnedStars} 颗星星${receipt.earnedPoints > 0 ? ` 与 +${receipt.earnedPoints} 会员积分` : ''}！ / Checkout complete! +${receipt.earnedStars} stars${receipt.earnedPoints > 0 ? ` & +${receipt.earnedPoints} pts` : ''}!`;
 
-      SpeechManager.speakSingle('支付成功，谢谢您支持依依的大苹果超市。请您为本次购物体验打分：', 'zh-CN');
+      SpeechManager.speakBilingual(
+        '支付成功，谢谢您支持依依的大苹果超市。请您为本次购物体验打分。',
+        'Payment successful! Thank you for supporting YiYi\'s Big Apple Supermart. Please rate your shopping experience.'
+      );
     }
 
     function startNewCustomer() {
@@ -2310,7 +2361,7 @@
         renderAvatars();
         switchView('scan');
       } else {
-        nameInput.value = '关相依';
+        nameInput.value = 'GUAN XIANG YI';
         switchView('login');
       }
 
@@ -2331,12 +2382,21 @@
         const passVal = document.getElementById('staffPassInput').value.trim();
         const nameVal = nameInput.value.trim().toUpperCase();
         nameInput.value = nameVal;
-        if (!nameVal) { SoundFX.playError(); showToast('⚠️ 请输入收银员 ID 或姓名！'); nameInput.focus(); return; }
-        if (!passVal) { SoundFX.playError(); showToast('⚠️ 请输入收银员密码（默认 1234）！'); return; }
+        if (!nameVal) {
+          SoundFX.playError();
+          showToast('⚠️ 请输入收银员 ID 或姓名！/ Please enter Cashier ID or Name!');
+          nameInput.focus();
+          return;
+        }
+        if (!passVal) {
+          SoundFX.playError();
+          showToast('⚠️ 请输入收银员密码（默认 1234）！/ Please enter password (default 1234)!');
+          return;
+        }
         SoundFX.playSuccess();
         currentStaff = { name: nameVal, avatarId: selectedAvatarId };
         StorageManager.set(StorageManager.KEYS.STAFF, currentStaff);
-        SpeechManager.speakByMode(`欢迎收银员 ${nameVal} 上班`, `Welcome cashier ${nameVal}`);
+        SpeechManager.speakBilingual(`欢迎收银员 ${nameVal} 上班`, `Welcome cashier ${nameVal}`);
         switchView('scan');
       });
     });
