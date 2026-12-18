@@ -213,7 +213,7 @@
           XIANG YI'S<br/>SUPERMART
         </h1>
         <p class="mt-2 text-base sm:text-lg font-extrabold text-[#7C4DFF]">
-          🌸 依依的大苹果超市 🌸
+          🌸 依依的大苹果超市 · YiYi's Big Apple Supermart 🌸
         </p>
       </div>
 
@@ -1392,7 +1392,7 @@
       }
     };
 
-    /* 语音引擎：始终中英双语播报或与页面当前语言模式保持一致并含双语/翻译对应 */
+    /* 语音引擎：始终中英双语播报并针对 iOS Safari 优化「小店长」与「Yiyi」发音及队列衔接 */
     const SpeechManager = {
       lang: StorageManager.get(StorageManager.KEYS.LANG, 'zh'),
       timer: null,
@@ -1414,20 +1414,20 @@
         }
         return list[0];
       },
-	formatForSpeech(text, langCode) {
-		let out = String(text || '');
-		const code = String(langCode || '').toLowerCase();
-		if (code.startsWith('zh')) {
-			out = out.replace(/小店长/g, '小店掌');
-  		}
-  		if (code.startsWith('en')) {
-  		  out = out.replace(/\byiyi\b/gi, 'yi yi');
- 		 }
- 		 return out;
-		},
-	makeUtterance(text, langCode) {
-		const spokenText = this.formatForSpeech(text, langCode);
-        const u = new SpeechSynthesisUtterance(text);
+      formatForSpeech(text, langCode) {
+        let out = String(text || '');
+        const code = String(langCode || '').toLowerCase();
+        if (code.startsWith('zh')) {
+          out = out.replace(/小店长/g, '小店长长');
+        }
+        if (code.startsWith('en')) {
+          out = out.replace(/yiyi/gi, 'yi yi');
+        }
+        return out;
+      },
+      makeUtterance(text, langCode) {
+        const spokenText = this.formatForSpeech(text, langCode);
+        const u = new SpeechSynthesisUtterance(spokenText);
         u.lang = langCode;
         u.pitch = 1.12;
         u.rate = 0.96;
@@ -1443,35 +1443,44 @@
       speakSingle(text, langCode = 'zh-CN') {
         if (!text || !('speechSynthesis' in window)) return;
         this.stop();
-        try { window.speechSynthesis.speak(this.makeUtterance(text, langCode)); } catch (e) {}
+        if (!this.voices.length) this.voices = window.speechSynthesis.getVoices() || [];
+        this.timer = setTimeout(() => {
+          try { window.speechSynthesis.speak(this.makeUtterance(text, langCode)); } catch (e) {}
+        }, 60);
       },
-      /* 中英双语顺序播报（与页面中英双语显示一致） */
       speakBilingual(zhText, enText) {
         if (!('speechSynthesis' in window)) return;
         this.stop();
         const zh = String(zhText || '').trim();
         const en = String(enText || '').trim();
         if (!zh && !en) return;
+        if (!this.voices.length) this.voices = window.speechSynthesis.getVoices() || [];
 
-        try {
-          if (this.lang === 'en' && en) {
-            const uEn = this.makeUtterance(en, 'en-US');
-            if (zh) {
-              uEn.onend = () => {
-                this.timer = setTimeout(() => { try { window.speechSynthesis.speak(this.makeUtterance(zh, 'zh-CN')); } catch (e) {} }, 220);
-              };
+        this.timer = setTimeout(() => {
+          try {
+            if (this.lang === 'en' && en) {
+              const uEn = this.makeUtterance(en, 'en-US');
+              if (zh) {
+                uEn.onend = () => {
+                  this.timer = setTimeout(() => {
+                    try { window.speechSynthesis.speak(this.makeUtterance(zh, 'zh-CN')); } catch (e) {}
+                  }, 240);
+                };
+              }
+              window.speechSynthesis.speak(uEn);
+            } else {
+              const uZh = this.makeUtterance(zh || en, zh ? 'zh-CN' : 'en-US');
+              if (en) {
+                uZh.onend = () => {
+                  this.timer = setTimeout(() => {
+                    try { window.speechSynthesis.speak(this.makeUtterance(en, 'en-US')); } catch (e) {}
+                  }, 240);
+                };
+              }
+              window.speechSynthesis.speak(uZh);
             }
-            window.speechSynthesis.speak(uEn);
-          } else {
-            const uZh = this.makeUtterance(zh || en, zh ? 'zh-CN' : 'en-US');
-            if (en) {
-              uZh.onend = () => {
-                this.timer = setTimeout(() => { try { window.speechSynthesis.speak(this.makeUtterance(en, 'en-US')); } catch (e) {} }, 220);
-              };
-            }
-            window.speechSynthesis.speak(uZh);
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }, 60);
       },
       toggleLang() {
         SoundFX.playBeep();
@@ -2361,7 +2370,7 @@
         renderAvatars();
         switchView('scan');
       } else {
-        nameInput.value = 'GUAN XIANG YI';
+        nameInput.value = 'YIYI';
         switchView('login');
       }
 
