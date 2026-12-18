@@ -213,7 +213,7 @@
           XIANG YI'S<br/>SUPERMART
         </h1>
         <p class="mt-2 text-base sm:text-lg font-extrabold text-[#7C4DFF]">
-          🌸 依依的大苹果超市 🌸
+          🌸 依依的大苹果超市 · YiYi's Big Apple Supermart 🌸
         </p>
       </div>
 
@@ -1251,20 +1251,31 @@
       getSheetUrl() {
         return StorageManager.get(StorageManager.KEYS.SHEET_URL, '');
       },
+      fetchWithTimeout(resource, options = {}, timeoutMs = 2500) {
+        if (typeof AbortController === 'undefined') {
+          return Promise.race([
+            fetch(resource, options),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), timeoutMs))
+          ]);
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        return fetch(resource, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+      },
       async pullFromCloud({ silent = true, onUpdated = null } = {}) {
         const url = this.getSheetUrl();
         if (!url || this.isSyncing) return false;
         this.isSyncing = true;
         try {
           const sep = url.includes('?') ? '&' : '?';
-          const res = await fetch(`${url}${sep}action=pull&t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+          const res = await this.fetchWithTimeout(`${url}${sep}action=pull&t=${Date.now()}`, { method: 'GET', redirect: 'follow' }, 4500);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           if (!data || !data.ok) throw new Error('Invalid payload');
 
           if (!data.hasData) {
             this.isSyncing = false;
-            return await this.pushToCloud({ silent });
+            return await this.pushToCloud({ silent, background: true });
           }
 
           if (Array.isArray(data.customCategories)) StorageManager.set(StorageManager.KEYS.CUSTOM_CATEGORIES, data.customCategories);
@@ -1315,38 +1326,53 @@
           this.isSyncing = false;
         }
       },
-      async pushToCloud({ silent = true, latestFeedback = null } = {}) {
+      async pushToCloud({ silent = true, latestFeedback = null, background = false } = {}) {
         const url = this.getSheetUrl();
         if (!url) return false;
-        try {
-          ProductCatalog.initPrices();
-          const baseIds = new Set(ProductCatalog.ITEMS.map(i => i.id));
-          const products = ProductCatalog.allItems.map(item => ({
-            id: item.id,
-            category: item.category,
-            zh: item.zh,
-            en: item.en,
-            priceCents: ProductCatalog.getPriceCents(item.id),
-            stock: ProductCatalog.getStock(item.id),
-            bg: item.bg || '#FFE4E6',
-            artKey: item.artKey || '',
-            customImageUrl: item.customImageUrl || '',
-            isCustom: !baseIds.has(item.id)
-          }));
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'push',
-              products,
-              customCategories: StorageManager.get(StorageManager.KEYS.CUSTOM_CATEGORIES, []),
-              rewards: StorageManager.get(StorageManager.KEYS.REWARDS, { stars: 0, orders: 0 }),
-              members: StorageManager.get(StorageManager.KEYS.MEMBERS, {}),
-              cashiers: StorageManager.get(StorageManager.KEYS.CASHIERS, {}),
-              latestFeedback
+        const payload = JSON.stringify({
+          action: 'push',
+          products: (() => {
+            ProductCatalog.initPrices();
+            const baseIds = new Set(ProductCatalog.ITEMS.map(i => i.id));
+            return ProductCatalog.allItems.map(item => ({
+              id: item.id,
+              category: item.category,
+              zh: item.zh,
+              en: item.en,
+              priceCents: ProductCatalog.getPriceCents(item.id),
+              stock: ProductCatalog.getStock(item.id),
+              bg: item.bg || '#FFE4E6',
+              artKey: item.artKey || '',
+              customImageUrl: item.customImageUrl || '',
+              isCustom: !baseIds.has(item.id)
+            }));
+          })(),
+          customCategories: StorageManager.get(StorageManager.KEYS.CUSTOM_CATEGORIES, []),
+          rewards: StorageManager.get(StorageManager.KEYS.REWARDS, { stars: 0, orders: 0 }),
+          members: StorageManager.get(StorageManager.KEYS.MEMBERS, {}),
+          cashiers: StorageManager.get(StorageManager.KEYS.CASHIERS, {}),
+          latestFeedback
+        });
+
+        const reqOptions = {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        };
+
+        if (background) {
+          fetch(url, reqOptions)
+            .then(() => {
+              StorageManager.set(StorageManager.KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
             })
-          });
+            .catch(() => {});
+          return true;
+        }
+
+        try {
+          await this.fetchWithTimeout(url, reqOptions, 2500);
           StorageManager.set(StorageManager.KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
           return true;
         } catch (e) {
@@ -1575,6 +1601,7 @@
     let dueCents = 0;
     let cardTimer = null;
     let selectedStarScore = 0;
+    let isFinalizingOrder = false;
 
     const RATING_MAP = {
       1: { zh: '非常不满', en: 'Very Dissatisfied', stars: '⭐' },
@@ -2061,6 +2088,7 @@
     }
 
     function initPaymentView() {
+      isFinalizingOrder = false;
       const s = CartEngine.getSummary();
       dueCents = s.finalCents;
       document.getElementById('payStaffName').textContent = currentStaff ? currentStaff.name : '收银员 / Cashier';
@@ -2119,16 +2147,16 @@
       bar.style.width = '15%';
       let p = 15;
       cardTimer = setInterval(() => {
-        p += 20;
+        p += 25;
         bar.style.width = `${Math.min(100, p)}%`;
         if (p >= 100) {
           clearInterval(cardTimer); cardTimer = null;
           SoundFX.playSuccess();
           title.textContent = 'Payment Successful! / 付款成功';
-          sub.textContent = '付款成功！正在准备打分与小票... / Paid! Preparing rating & receipt...';
-          setTimeout(() => finalizeOrder({ method: 'Credit Card / 信用卡', isCash: false, paidCents: dueCents, changeCents: 0 }), 650);
+          sub.textContent = '付款成功！正在打开小票与打分页... / Paid! Opening receipt & rating...';
+          setTimeout(() => finalizeOrder({ method: 'Credit Card / 信用卡', isCash: false, paidCents: dueCents, changeCents: 0 }), 300);
         }
-      }, 260);
+      }, 200);
     }
 
     function pressKey(key) {
@@ -2182,18 +2210,19 @@
         disp.textContent = input.value === '' ? '$0.00' : `-${CartEngine.formatCents(Math.abs(changeCents))}`;
         msg.className = 'text-xs font-extrabold text-[#E11D48] mt-0.5';
         msg.textContent = 'Insufficient Payment / 金额不足';
-        btn.disabled = true;
+        btn.disabled = isFinalizingOrder || true;
       } else {
         box.className = 'pixel-box-sm bg-[#DCFCE7] p-3.5 flex justify-between items-center';
         disp.className = 'text-2xl sm:text-3xl font-black text-[#16A34A]';
         disp.textContent = CartEngine.formatCents(changeCents);
         msg.className = 'text-xs font-extrabold text-[#16A34A] mt-0.5';
         msg.textContent = changeCents === 0 ? '刚好付清 / Exact Amount!' : '金额充足，可以找零！/ Ready for change!';
-        btn.disabled = false;
+        btn.disabled = isFinalizingOrder || false;
       }
     }
 
     function confirmCashPayment() {
+      if (isFinalizingOrder) return;
       const raw = parseFloat(document.getElementById('cashPaidInput').value);
       const paidCents = isNaN(raw) ? 0 : Math.round(raw * 100);
       if (paidCents < dueCents) {
@@ -2201,11 +2230,14 @@
         showToast('⚠️ Insufficient Payment / 实付金额不足！');
         return;
       }
+      isFinalizingOrder = true;
+      const btn = document.getElementById('btnConfirmCash');
+      if (btn) btn.disabled = true;
       SoundFX.playSuccess();
       finalizeOrder({ method: 'Cash / 现金付款', isCash: true, paidCents, changeCents: paidCents - dueCents });
     }
 
-    async function finalizeOrder({ method, isCash, paidCents, changeCents }) {
+    function finalizeOrder({ method, isCash, paidCents, changeCents }) {
       const s = CartEngine.getSummary();
       ProductCatalog.deductCartStock(s.list);
 
@@ -2246,12 +2278,13 @@
       StorageManager.set(StorageManager.KEYS.LAST_RECEIPT, receipt);
       CartEngine.resetForNextCustomer();
 
-      if (CloudSyncManager.getSheetUrl()) {
-        await CloudSyncManager.pushToCloud({ silent: true });
-      }
-
       setupSuccessAndFeedbackView(receipt);
       switchView('success');
+      isFinalizingOrder = false;
+
+      if (CloudSyncManager.getSheetUrl()) {
+        CloudSyncManager.pushToCloud({ silent: true, background: true });
+      }
     }
 
     function renderDashedStars() {
@@ -2289,7 +2322,7 @@
       if (info) SpeechManager.speakBilingual(`${score}星，${info.zh}`, `${score} stars, ${info.en}`);
     }
 
-    async function submitCustomerFeedback() {
+    function submitCustomerFeedback() {
       if (selectedStarScore < 1 || selectedStarScore > 5) {
         SoundFX.playError();
         showToast('⚠️ 请先点选 1~5 颗星星！/ Please tap 1~5 stars first!');
@@ -2299,6 +2332,7 @@
       const info = RATING_MAP[selectedStarScore];
       const receipt = StorageManager.get(StorageManager.KEYS.LAST_RECEIPT, {});
       const feedbackRecord = {
+        cashier: currentStaff ? currentStaff.name : '',
         score: selectedStarScore,
         label: info.zh,
         enLabel: info.en,
@@ -2307,14 +2341,16 @@
         createdAt: new Date().toISOString()
       };
       PointsEngine.attachCashierFeedback(currentStaff.name, feedbackRecord);
-      if (CloudSyncManager.getSheetUrl()) {
-        await CloudSyncManager.pushToCloud({ silent: true, latestFeedback: feedbackRecord });
-      }
+
       document.getElementById('feedbackPromptBox').classList.add('hidden');
       document.getElementById('feedbackSubmittedBox').classList.remove('hidden');
       document.getElementById('submittedStarsVisual').textContent = info.stars;
       document.getElementById('submittedRatingText').textContent = `${selectedStarScore}星（${info.zh}）· 谢谢您的反馈，希望再次光临。 / ${selectedStarScore} stars (${info.en}) · Thank you for your feedback, hope to see you again!`;
       SpeechManager.speakBilingual('谢谢您的反馈，希望再次光临。', 'Thank you for your feedback, hope to see you again.');
+
+      if (CloudSyncManager.getSheetUrl()) {
+        CloudSyncManager.pushToCloud({ silent: true, latestFeedback: feedbackRecord, background: true });
+      }
     }
 
     function setupSuccessAndFeedbackView(receipt) {

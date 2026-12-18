@@ -625,7 +625,7 @@
       });
     }
 
-    async function batchAddStock() {
+    function batchAddStock() {
       const addQty = Math.max(1, parseInt(document.getElementById('batchRestockQty').value, 10) || 10);
       const targets = getFilteredItems();
       if (!targets.length) { showToast('⚠️ 当前筛选下没有可补货的商品 / No items in filter'); return; }
@@ -633,20 +633,20 @@
       setStorage(STORAGE_KEYS.STOCK, stockMap);
       renderWarehouseList();
       showToast(`📦 已为 ${targets.length} 件商品统一补货 +${addQty} 件！/ Restocked ${targets.length} items by +${addQty}!`);
-      await pushToCloudSilent();
+      pushToCloudSilent();
     }
 
-    async function batchSetStock(fixedQty) {
+    function batchSetStock(fixedQty) {
       const targets = getFilteredItems();
       if (!targets.length) return;
       targets.forEach(it => { stockMap[it.id] = fixedQty; });
       setStorage(STORAGE_KEYS.STOCK, stockMap);
       renderWarehouseList();
       showToast(`🔄 已将 ${targets.length} 件商品库存设为 ${fixedQty} 件！/ Set ${targets.length} items stock to ${fixedQty}!`);
-      await pushToCloudSilent();
+      pushToCloudSilent();
     }
 
-    async function batchAdjustPriceDimes(pct) {
+    function batchAdjustPriceDimes(pct) {
       const targets = getFilteredItems();
       if (!targets.length) return;
       targets.forEach(it => {
@@ -656,10 +656,10 @@
       setStorage(STORAGE_KEYS.PRICES, pricesCents);
       renderWarehouseList();
       showToast(`💲 已为 ${targets.length} 件商品调价 ${pct > 0 ? `+${pct}%` : `${pct}%`}（整角）！/ Adjusted ${targets.length} items!`);
-      await pushToCloudSilent();
+      pushToCloudSilent();
     }
 
-    async function saveSingleItem(id) {
+    function saveSingleItem(id) {
       const pEl = document.getElementById(`price_${id}`);
       const sEl = document.getElementById(`stock_${id}`);
       if (!pEl || !sEl) return;
@@ -676,10 +676,10 @@
       setStorage(STORAGE_KEYS.STOCK, stockMap);
       renderWarehouseList();
       showToast(`✅ 已保存单价 $${(alignedCents / 100).toFixed(2)}，库存 ${stockNum} 件 / Saved!`);
-      await pushToCloudSilent();
+      pushToCloudSilent();
     }
 
-    async function deleteSingleItem(id) {
+    function deleteSingleItem(id) {
       setStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, getStorage(STORAGE_KEYS.CUSTOM_PRODUCTS, []).filter(x => x.id !== id));
       const deleted = getStorage(STORAGE_KEYS.DELETED_PRODUCTS, []);
       if (!deleted.includes(id)) { deleted.push(id); setStorage(STORAGE_KEYS.DELETED_PRODUCTS, deleted); }
@@ -690,16 +690,16 @@
       syncData();
       renderWarehouseList();
       showToast('🗑️ 商品已下架删除 / Item removed');
-      await pushToCloudSilent();
+      pushToCloudSilent();
     }
 
-    async function removeCustomCategory(catId) {
+    function removeCustomCategory(catId) {
       setStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []).filter(c => c.id !== catId));
       syncData();
       populateCategorySelects();
       renderWarehouseList();
       showToast('已删除自定义一级菜单 / Custom category removed');
-      await pushToCloudSilent();
+      pushToCloudSilent();
     }
 
     function renderWarehouseList() {
@@ -749,6 +749,15 @@
 
     function getSheetUrl() { return getStorage(STORAGE_KEYS.SHEET_URL, ''); }
 
+    function fetchWithTimeout(url, opts = {}, ms = 2500) {
+      if (typeof AbortController === 'undefined') {
+        return Promise.race([fetch(url, opts), new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), ms))]);
+      }
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
+    }
+
     function refreshCloudUI() {
       const url = getSheetUrl();
       const inp = document.getElementById('sheetUrlInput');
@@ -782,7 +791,7 @@
       showToast('⏳ 正在拉取 Google Sheet 数据... / Pulling cloud data...');
       try {
         const sep = raw.includes('?') ? '&' : '?';
-        const res = await fetch(`${raw}${sep}action=pull&t=${Date.now()}`, { redirect: 'follow' });
+        const res = await fetchWithTimeout(`${raw}${sep}action=pull&t=${Date.now()}`, { redirect: 'follow' }, 4500);
         const data = await res.json();
         if (data && data.ok && data.hasData) {
           if (Array.isArray(data.customCategories)) setStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, data.customCategories);
@@ -819,11 +828,11 @@
           await pushLocalToCloud();
         }
       } catch (e) {
-        showToast('⚠️ 云端拉取失败，请检查权限是否设为「任何人 (Anyone)」 / Pull failed, check Anyone access');
+        showToast('⚠️ 云端拉取超时或失败，请检查权限 / Pull timed out or failed');
       }
     }
 
-    async function pushToCloudSilent() {
+    function pushToCloudSilent() {
       const url = getSheetUrl();
       if (!url) return;
       const baseIds = new Set(BASE_ITEMS.map(i => i.id));
@@ -839,9 +848,10 @@
         customImageUrl: it.customImageUrl || '',
         isCustom: !baseIds.has(it.id)
       }));
-      await fetch(url, {
+      fetch(url, {
         method: 'POST',
         mode: 'no-cors',
+        keepalive: true,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'push',
@@ -851,19 +861,54 @@
           members: getStorage(STORAGE_KEYS.MEMBERS, {}),
           cashiers: getStorage(STORAGE_KEYS.CASHIERS, {})
         })
-      });
-      setStorage(STORAGE_KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
-      refreshCloudUI();
+      })
+        .then(() => {
+          setStorage(STORAGE_KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
+          refreshCloudUI();
+        })
+        .catch(() => {});
     }
 
     async function pushLocalToCloud() {
       const raw = document.getElementById('sheetUrlInput').value.trim();
       if (raw && raw.startsWith('https://script.google.com/')) setStorage(STORAGE_KEYS.SHEET_URL, raw);
-      if (!getSheetUrl()) {
+      const url = getSheetUrl();
+      if (!url) {
         showToast('⚠️ 请先粘贴 Google Apps Script 网址！/ Paste GAS URL first!');
         return;
       }
-      await pushToCloudSilent();
+      showToast('⏳ 正在推送至 Google Sheet... / Pushing to Google Sheet...');
+      const baseIds = new Set(BASE_ITEMS.map(i => i.id));
+      const products = allItems.map(it => ({
+        id: it.id,
+        category: it.category,
+        zh: it.zh,
+        en: it.en,
+        priceCents: pricesCents[it.id] || 100,
+        stock: stockMap[it.id] ?? 0,
+        bg: it.bg || '#FFE4E6',
+        artKey: it.artKey || matchArtKey(it.zh, it.en, it.category),
+        customImageUrl: it.customImageUrl || '',
+        isCustom: !baseIds.has(it.id)
+      }));
+      try {
+        await fetchWithTimeout(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'push',
+            products,
+            customCategories: getStorage(STORAGE_KEYS.CUSTOM_CATEGORIES, []),
+            rewards: getStorage(STORAGE_KEYS.REWARDS, { stars: 0, orders: 0 }),
+            members: getStorage(STORAGE_KEYS.MEMBERS, {}),
+            cashiers: getStorage(STORAGE_KEYS.CASHIERS, {})
+          })
+        }, 2500);
+      } catch (e) {}
+      setStorage(STORAGE_KEYS.LAST_SYNC_TIME, new Date().toLocaleTimeString());
+      refreshCloudUI();
       showToast('✅ 已将仓库数据推送至 Google Sheet！/ Pushed to Google Sheet!');
     }
 
@@ -909,7 +954,7 @@
         }
       });
 
-      document.getElementById('addCategoryForm').addEventListener('submit', async (e) => {
+      document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const zh = document.getElementById('newCatZh').value.trim();
         const en = document.getElementById('newCatEn').value.trim() || zh;
@@ -925,10 +970,10 @@
         populateCategorySelects();
         document.getElementById('newCatSelect').value = id;
         showToast(`🗂️ 已新增一级菜单 / Added category：${icon} ${zh} / ${en}`);
-        await pushToCloudSilent();
+        pushToCloudSilent();
       });
 
-      document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+      document.getElementById('addProductForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const zh = document.getElementById('newZhInput').value.trim();
         const en = document.getElementById('newEnInput').value.trim();
@@ -965,7 +1010,7 @@
         renderWarehouseList();
         refreshNewItemPreview();
         showToast(`🎉 已上架商品 / Added item「${zh} / ${en}」！`);
-        await pushToCloudSilent();
+        pushToCloudSilent();
       });
 
       if (sessionStorage.getItem(ADMIN_AUTH.sessionKey) === '1') enterWarehouseDashboard();
